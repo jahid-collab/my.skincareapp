@@ -344,6 +344,19 @@ describe("API Integration Tests", () => {
     await expectStatus(res, 404);
   });
 
+  test("Delete routine step without auth returns 401", async () => {
+    if (!stepId) {
+      return;
+    }
+    const res = await api(
+      `/api/routines/${routineId}/steps/${stepId}`,
+      {
+        method: "DELETE",
+      }
+    );
+    await expectStatus(res, 401);
+  });
+
   test("Delete routine step", async () => {
     if (!stepId) {
       return;
@@ -358,19 +371,6 @@ describe("API Integration Tests", () => {
     await expectStatus(res, 200);
     const data = await res.json();
     expect(data.success).toBe(true);
-  });
-
-  test("Delete routine step without auth returns 401", async () => {
-    if (!stepId) {
-      return;
-    }
-    const res = await api(
-      `/api/routines/${routineId}/steps/${stepId}`,
-      {
-        method: "DELETE",
-      }
-    );
-    await expectStatus(res, 401);
   });
 
   test("Delete non-existent step returns 404", async () => {

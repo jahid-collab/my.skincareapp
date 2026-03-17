@@ -276,24 +276,31 @@ export function registerProductRoutes(app: App) {
         output: Output.object({
           schema: searchResultSchema,
         }),
-        prompt: `You are a skincare expert. A user is searching for skincare products with the following query:
+        prompt: `You are a skincare product assistant. You ONLY recommend skincare products (cleansers, toners, serums, moisturizers, sunscreens, eye creams, masks, exfoliators, face oils, mists, etc.).
 
-"${query}"
+User's search query: "${query}"
 
-Here are all available products in JSON format:
+Available skincare products database:
 ${productsJson}
 
-Analyze the user's query and return the most relevant products (up to 10) ranked by relevance. Understand skincare concepts:
+STRICT RULES:
+1. If the query is NOT about skincare (e.g., "makeup", "food", "clothes", "hair"), return empty products array and set ai_summary to: "I can only help with skincare products. Try searching for something like 'moisturizer for dry skin' or 'gentle cleanser'."
+2. ONLY return products that exist in the database above. Do NOT invent products.
+3. Return up to 10 most relevant products ranked by relevance.
+4. The ai_summary must be ONE short friendly sentence describing what was found, NOT an explanation of your reasoning. Examples: "Here are the best cleansers for sensitive skin." or "Perfect hydrating serums for dry skin."
+5. Keep relevance_reason short (max 10 words) and user-friendly. Examples: "Gentle formula perfect for sensitive skin." or "Brightening vitamin C serum."
+
+SKINCARE CONCEPTS:
 - "brightening" → vitamin C serums, niacinamide products
 - "hydrating" → hyaluronic acid, moisturizers
-- "anti-aging" → retinol, peptide serums, anti-wrinkle products
+- "anti-aging" → retinol, peptide serums
 - "sensitive skin" → gentle cleansers, soothing ingredients, centella asiatica
-- "redness" → calming, anti-inflammatory products like cica creams
-- "oily skin" → oil-control, lightweight formulas, niacinamide, salicylic acid
-- "dry skin" → rich moisturizers, hyaluronic acid, hydrating serums
-- "acne" → salicylic acid, niacinamide, gentle cleansers
+- "redness" → calming products like cica creams
+- "oily skin" → oil-control, niacinamide, salicylic acid
+- "dry skin" → rich moisturizers, hyaluronic acid
+- "acne" → salicylic acid, BHA, gentle cleansers
 
-Return ONLY valid JSON in the exact format specified, with no additional text.`,
+Return ONLY valid JSON with no additional text.`,
       });
 
       // Merge AI results with full product data
