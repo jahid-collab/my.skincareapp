@@ -87,6 +87,15 @@ describe("API Integration Tests", () => {
     await expectStatus(res, 400);
   });
 
+  test("Create routine without required time_of_day field returns 400", async () => {
+    const res = await authenticatedApi("/api/routines", authToken, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "Evening Routine" }),
+    });
+    await expectStatus(res, 400);
+  });
+
   test("Create routine without auth returns 401", async () => {
     const res = await api("/api/routines", {
       method: "POST",
@@ -199,6 +208,34 @@ describe("API Integration Tests", () => {
     await expectStatus(res, 400);
   });
 
+  test("Add step without required step_number returns 400", async () => {
+    const res = await authenticatedApi(
+      `/api/routines/${routineId}/steps`,
+      authToken,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ product_id: productId || "test-product" }),
+      }
+    );
+    await expectStatus(res, 400);
+  });
+
+  test("Add step to routine without auth returns 401", async () => {
+    const res = await api(
+      `/api/routines/${routineId}/steps`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          product_id: productId || "test-product",
+          step_number: 1,
+        }),
+      }
+    );
+    await expectStatus(res, 401);
+  });
+
   test("Add step to non-existent routine returns 404", async () => {
     const res = await authenticatedApi(
       "/api/routines/00000000-0000-0000-0000-000000000000/steps",
@@ -236,6 +273,21 @@ describe("API Integration Tests", () => {
     expect(data.step).toBeDefined();
   });
 
+  test("Update routine step without auth returns 401", async () => {
+    if (!stepId) {
+      return;
+    }
+    const res = await api(
+      `/api/routines/${routineId}/steps/${stepId}`,
+      {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ step_number: 3 }),
+      }
+    );
+    await expectStatus(res, 401);
+  });
+
   test("Update non-existent step returns 404", async () => {
     const res = await authenticatedApi(
       `/api/routines/${routineId}/steps/00000000-0000-0000-0000-000000000000`,
@@ -263,6 +315,19 @@ describe("API Integration Tests", () => {
     await expectStatus(res, 200);
     const data = await res.json();
     expect(data.success).toBe(true);
+  });
+
+  test("Delete routine step without auth returns 401", async () => {
+    if (!stepId) {
+      return;
+    }
+    const res = await api(
+      `/api/routines/${routineId}/steps/${stepId}`,
+      {
+        method: "DELETE",
+      }
+    );
+    await expectStatus(res, 401);
   });
 
   test("Delete non-existent step returns 404", async () => {
@@ -301,6 +366,15 @@ describe("API Integration Tests", () => {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ skin_condition: "good" }),
+    });
+    await expectStatus(res, 400);
+  });
+
+  test("Create skin log without required skin_condition field returns 400", async () => {
+    const res = await authenticatedApi("/api/skin-logs", authToken, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ date: "2026-03-17" }),
     });
     await expectStatus(res, 400);
   });
