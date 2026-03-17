@@ -112,9 +112,14 @@ export default function AuthScreen() {
     setError("");
   };
 
+  const subtitleText = mode === "signin" ? "Welcome back, gorgeous ✨" : "Let's build your glow routine ✨";
+  const buttonLabel = mode === "signin" ? "Sign in" : "Create account";
+  const togglePrompt = mode === "signin" ? "New here? " : "Already have an account? ";
+  const toggleLabel = mode === "signin" ? "Create account" : "Sign in";
+
   return (
     <LinearGradient
-      colors={["#FDF0EC", "#FCE8EC", "#FDF8F5"]}
+      colors={["#FEF0EC", "#FDEAF0", "#FDF8F6"]}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={{ flex: 1 }}
@@ -133,6 +138,7 @@ export default function AuthScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
+          {/* Logo & heading */}
           <Animated.View
             style={{
               opacity: fadeAnim,
@@ -141,7 +147,6 @@ export default function AuthScreen() {
               marginBottom: 40,
             }}
           >
-            {/* Logo */}
             <View
               style={{
                 width: 80,
@@ -151,7 +156,8 @@ export default function AuthScreen() {
                 alignItems: "center",
                 justifyContent: "center",
                 marginBottom: 20,
-                boxShadow: "0 4px 20px rgba(232,116,138,0.2)",
+                // @ts-expect-error boxShadow is valid in RN new arch
+                boxShadow: "0 4px 20px rgba(240,123,90,0.18)",
               }}
             >
               <Text style={{ fontSize: 40 }}>🌸</Text>
@@ -176,17 +182,17 @@ export default function AuthScreen() {
                 textAlign: "center",
               }}
             >
-              {mode === "signin" ? "Welcome back, gorgeous ✨" : "Let's build your glow routine ✨"}
+              {subtitleText}
             </Text>
           </Animated.View>
 
           <Animated.View style={{ opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}>
-            {/* Social Buttons */}
+            {/* Apple */}
             <AnimatedPressable
               onPress={handleApple}
               disabled={loading}
               style={{
-                backgroundColor: "#000",
+                backgroundColor: "#1A1A1A",
                 borderRadius: 14,
                 height: 52,
                 alignItems: "center",
@@ -197,17 +203,12 @@ export default function AuthScreen() {
               }}
             >
               <Text style={{ fontSize: 18, color: "#fff" }}>🍎</Text>
-              <Text
-                style={{
-                  fontSize: 16,
-                  fontFamily: "Nunito_600SemiBold",
-                  color: "#fff",
-                }}
-              >
+              <Text style={{ fontSize: 16, fontFamily: "Nunito_600SemiBold", color: "#fff" }}>
                 Continue with Apple
               </Text>
             </AnimatedPressable>
 
+            {/* Google */}
             <AnimatedPressable
               onPress={handleGoogle}
               disabled={loading}
@@ -222,54 +223,29 @@ export default function AuthScreen() {
                 marginBottom: 24,
                 borderWidth: 1.5,
                 borderColor: COLORS.border,
-                boxShadow: "0 2px 8px rgba(232,116,138,0.06)",
+                // @ts-expect-error boxShadow is valid in RN new arch
+                boxShadow: "0 2px 8px rgba(240,123,90,0.06)",
               }}
             >
               <Text style={{ fontSize: 18 }}>🌐</Text>
-              <Text
-                style={{
-                  fontSize: 16,
-                  fontFamily: "Nunito_600SemiBold",
-                  color: COLORS.text,
-                }}
-              >
+              <Text style={{ fontSize: 16, fontFamily: "Nunito_600SemiBold", color: COLORS.text }}>
                 Continue with Google
               </Text>
             </AnimatedPressable>
 
             {/* Divider */}
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                marginBottom: 24,
-                gap: 12,
-              }}
-            >
+            <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 24, gap: 12 }}>
               <View style={{ flex: 1, height: 1, backgroundColor: COLORS.border }} />
-              <Text
-                style={{
-                  fontSize: 13,
-                  fontFamily: "Nunito_500Medium",
-                  color: COLORS.textTertiary,
-                }}
-              >
+              <Text style={{ fontSize: 13, fontFamily: "Nunito_500Medium", color: COLORS.textTertiary }}>
                 or with email
               </Text>
               <View style={{ flex: 1, height: 1, backgroundColor: COLORS.border }} />
             </View>
 
-            {/* Email Form */}
+            {/* Name field (signup only) */}
             {mode === "signup" && (
               <View style={{ marginBottom: 16 }}>
-                <Text
-                  style={{
-                    fontSize: 13,
-                    fontFamily: "Nunito_600SemiBold",
-                    color: COLORS.textSecondary,
-                    marginBottom: 6,
-                  }}
-                >
+                <Text style={{ fontSize: 13, fontFamily: "Nunito_600SemiBold", color: COLORS.textSecondary, marginBottom: 6 }}>
                   Your name
                 </Text>
                 <TextInput
@@ -293,15 +269,9 @@ export default function AuthScreen() {
               </View>
             )}
 
+            {/* Email */}
             <View style={{ marginBottom: 16 }}>
-              <Text
-                style={{
-                  fontSize: 13,
-                  fontFamily: "Nunito_600SemiBold",
-                  color: COLORS.textSecondary,
-                  marginBottom: 6,
-                }}
-              >
+              <Text style={{ fontSize: 13, fontFamily: "Nunito_600SemiBold", color: COLORS.textSecondary, marginBottom: 6 }}>
                 Email address
               </Text>
               <TextInput
@@ -326,15 +296,9 @@ export default function AuthScreen() {
               />
             </View>
 
+            {/* Password */}
             <View style={{ marginBottom: 24 }}>
-              <Text
-                style={{
-                  fontSize: 13,
-                  fontFamily: "Nunito_600SemiBold",
-                  color: COLORS.textSecondary,
-                  marginBottom: 6,
-                }}
-              >
+              <Text style={{ fontSize: 13, fontFamily: "Nunito_600SemiBold", color: COLORS.textSecondary, marginBottom: 6 }}>
                 Password
               </Text>
               <View style={{ position: "relative" }}>
@@ -358,20 +322,18 @@ export default function AuthScreen() {
                   }}
                 />
                 <TouchableOpacity
-                  onPress={() => setShowPassword(!showPassword)}
-                  style={{
-                    position: "absolute",
-                    right: 14,
-                    top: 0,
-                    bottom: 0,
-                    justifyContent: "center",
+                  onPress={() => {
+                    console.log(`[Auth] Password visibility toggled: ${!showPassword}`);
+                    setShowPassword(!showPassword);
                   }}
+                  style={{ position: "absolute", right: 14, top: 0, bottom: 0, justifyContent: "center" }}
                 >
                   <Text style={{ fontSize: 18 }}>{showPassword ? "🙈" : "👁️"}</Text>
                 </TouchableOpacity>
               </View>
             </View>
 
+            {/* Error */}
             {error ? (
               <View
                 style={{
@@ -383,19 +345,13 @@ export default function AuthScreen() {
                   borderColor: "rgba(229,62,62,0.2)",
                 }}
               >
-                <Text
-                  style={{
-                    fontSize: 14,
-                    fontFamily: "Nunito_500Medium",
-                    color: COLORS.danger,
-                    textAlign: "center",
-                  }}
-                >
+                <Text style={{ fontSize: 14, fontFamily: "Nunito_500Medium", color: COLORS.danger, textAlign: "center" }}>
                   {error}
                 </Text>
               </View>
             ) : null}
 
+            {/* Primary CTA */}
             <AnimatedPressable
               onPress={handleEmailAuth}
               disabled={loading}
@@ -406,41 +362,25 @@ export default function AuthScreen() {
                 alignItems: "center",
                 justifyContent: "center",
                 marginBottom: 20,
-                boxShadow: "0 4px 16px rgba(232,116,138,0.35)",
+                // @ts-expect-error boxShadow is valid in RN new arch
+                boxShadow: "0 4px 16px rgba(240,123,90,0.35)",
               }}
             >
               {loading ? (
                 <ActivityIndicator color="#fff" />
               ) : (
-                <Text
-                  style={{
-                    fontSize: 17,
-                    fontFamily: "Nunito_700Bold",
-                    color: "#fff",
-                  }}
-                >
-                  {mode === "signin" ? "Sign in" : "Create account"}
+                <Text style={{ fontSize: 17, fontFamily: "Nunito_700Bold", color: "#fff" }}>
+                  {buttonLabel}
                 </Text>
               )}
             </AnimatedPressable>
 
+            {/* Toggle mode */}
             <AnimatedPressable onPress={toggleMode}>
-              <Text
-                style={{
-                  fontSize: 15,
-                  fontFamily: "Nunito_500Medium",
-                  color: COLORS.textSecondary,
-                  textAlign: "center",
-                }}
-              >
-                {mode === "signin" ? "New here? " : "Already have an account? "}
-                <Text
-                  style={{
-                    color: COLORS.primary,
-                    fontFamily: "Nunito_700Bold",
-                  }}
-                >
-                  {mode === "signin" ? "Create account" : "Sign in"}
+              <Text style={{ fontSize: 15, fontFamily: "Nunito_500Medium", color: COLORS.textSecondary, textAlign: "center" }}>
+                {togglePrompt}
+                <Text style={{ color: COLORS.primary, fontFamily: "Nunito_700Bold" }}>
+                  {toggleLabel}
                 </Text>
               </Text>
             </AnimatedPressable>

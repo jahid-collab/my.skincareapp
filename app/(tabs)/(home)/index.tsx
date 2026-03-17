@@ -11,7 +11,7 @@ import {
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { COLORS } from '@/constants/Colors';
+import { COLORS, PASTEL_COLORS, CARD_SHADOW } from '@/constants/Colors';
 import { AnimatedPressable } from '@/components/AnimatedPressable';
 import { authenticatedGet } from '@/utils/api';
 import { useAuth } from '@/contexts/AuthContext';
@@ -53,13 +53,7 @@ function SkeletonBox({ width, height, borderRadius = 8 }: { width: number | stri
   }, []);
   return (
     <Animated.View
-      style={{
-        width,
-        height,
-        borderRadius,
-        backgroundColor: COLORS.primaryMuted,
-        opacity,
-      }}
+      style={{ width, height, borderRadius, backgroundColor: COLORS.primaryMuted, opacity }}
     />
   );
 }
@@ -80,43 +74,80 @@ function AnimatedListItem({ index, children }: { index: number; children: React.
   );
 }
 
-function ProgressRing({ progress, size = 56, color }: { progress: number; size?: number; color: string }) {
-  const progressText = Math.round(progress * 100);
+function RoutineStepRow({ step, index }: { step: RoutineStep; index: number }) {
+  const pastelBg = PASTEL_COLORS[index % PASTEL_COLORS.length];
+  const stepNum = String(index + 1);
+  const productName = step.product?.name ?? 'Unknown product';
+  const brandName = step.product?.brand ?? '';
+
   return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+    <AnimatedListItem index={index}>
       <View
         style={{
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          borderWidth: 4,
-          borderColor: COLORS.primaryMuted,
+          flexDirection: 'row',
           alignItems: 'center',
-          justifyContent: 'center',
-          position: 'absolute',
+          backgroundColor: pastelBg,
+          borderRadius: 16,
+          padding: 14,
+          marginBottom: 10,
+          gap: 14,
         }}
-      />
-      <View
-        style={{
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          borderWidth: 4,
-          borderColor: color,
-          borderTopColor: progress > 0 ? color : 'transparent',
-          borderRightColor: progress > 0.25 ? color : 'transparent',
-          borderBottomColor: progress > 0.5 ? color : 'transparent',
-          borderLeftColor: progress > 0.75 ? color : 'transparent',
-          alignItems: 'center',
-          justifyContent: 'center',
-          position: 'absolute',
-        }}
-      />
-      <Text style={{ fontSize: 11, fontFamily: 'Nunito_700Bold', color }}>
-        {progressText}
-        <Text style={{ fontSize: 9 }}>%</Text>
-      </Text>
-    </View>
+      >
+        {/* Product image */}
+        <View
+          style={{
+            width: 56,
+            height: 56,
+            borderRadius: 12,
+            overflow: 'hidden',
+            backgroundColor: 'rgba(255,255,255,0.6)',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          {step.product?.image_url ? (
+            <Image
+              source={resolveImageSource(step.product.image_url)}
+              style={{ width: 56, height: 56 }}
+              contentFit="cover"
+            />
+          ) : (
+            <Text style={{ fontSize: 26 }}>🧴</Text>
+          )}
+        </View>
+
+        {/* Info */}
+        <View style={{ flex: 1 }}>
+          <Text
+            style={{ fontSize: 15, fontFamily: 'Nunito_700Bold', color: COLORS.text, marginBottom: 2 }}
+            numberOfLines={2}
+          >
+            {productName}
+          </Text>
+          {brandName ? (
+            <Text style={{ fontSize: 12, fontFamily: 'Nunito_500Medium', color: COLORS.textSecondary }} numberOfLines={1}>
+              {brandName}
+            </Text>
+          ) : null}
+        </View>
+
+        {/* Step badge */}
+        <View
+          style={{
+            width: 28,
+            height: 28,
+            borderRadius: 14,
+            backgroundColor: 'rgba(255,255,255,0.7)',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Text style={{ fontSize: 12, fontFamily: 'Nunito_700Bold', color: COLORS.textSecondary }}>
+            {stepNum}
+          </Text>
+        </View>
+      </View>
+    </AnimatedListItem>
   );
 }
 
@@ -124,8 +155,8 @@ function RoutineCard({ routine, index }: { routine: Routine; index: number }) {
   const router = useRouter();
   const isMorning = routine.time_of_day === 'morning';
   const isEvening = routine.time_of_day === 'evening';
-  const cardColor = isMorning ? '#FFF8E7' : isEvening ? '#F0EBF8' : COLORS.primaryMuted;
-  const accentColor = isMorning ? '#F4A261' : isEvening ? '#9B72CF' : COLORS.primary;
+  const accentColor = isMorning ? COLORS.warning : isEvening ? '#9B72CF' : COLORS.primary;
+  const cardBg = isMorning ? COLORS.accentYellow : isEvening ? COLORS.accentLavender : COLORS.primaryMuted;
   const stepCount = routine.steps?.length ?? 0;
   const stepLabel = stepCount === 1 ? '1 step' : `${stepCount} steps`;
   const timeLabel = isMorning ? 'Morning' : isEvening ? 'Evening' : 'All day';
@@ -143,26 +174,27 @@ function RoutineCard({ routine, index }: { routine: Routine; index: number }) {
 
   return (
     <AnimatedListItem index={index}>
-      <AnimatedPressable onPress={handlePress}>
-        <View
-          style={{
-            backgroundColor: COLORS.surface,
-            borderRadius: 20,
-            padding: 20,
-            marginBottom: 16,
-            borderWidth: 1,
-            borderColor: COLORS.border,
-            boxShadow: '0 2px 12px rgba(232,116,138,0.08)',
-          }}
-        >
-          {/* Header */}
+      <View
+        style={{
+          backgroundColor: COLORS.surface,
+          borderRadius: 20,
+          padding: 20,
+          marginBottom: 16,
+          borderWidth: 1,
+          borderColor: COLORS.border,
+          // @ts-expect-error boxShadow is valid in RN new arch
+          boxShadow: CARD_SHADOW,
+        }}
+      >
+        {/* Header */}
+        <AnimatedPressable onPress={handlePress}>
           <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 16 }}>
             <View
               style={{
                 width: 44,
                 height: 44,
                 borderRadius: 14,
-                backgroundColor: cardColor,
+                backgroundColor: cardBg,
                 alignItems: 'center',
                 justifyContent: 'center',
                 marginRight: 12,
@@ -172,12 +204,7 @@ function RoutineCard({ routine, index }: { routine: Routine; index: number }) {
             </View>
             <View style={{ flex: 1 }}>
               <Text
-                style={{
-                  fontSize: 17,
-                  fontFamily: 'Nunito_700Bold',
-                  color: COLORS.text,
-                  marginBottom: 2,
-                }}
+                style={{ fontSize: 17, fontFamily: 'Nunito_700Bold', color: COLORS.text, marginBottom: 2 }}
                 numberOfLines={1}
               >
                 {routine.name}
@@ -185,7 +212,7 @@ function RoutineCard({ routine, index }: { routine: Routine; index: number }) {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <View
                   style={{
-                    backgroundColor: cardColor,
+                    backgroundColor: cardBg,
                     borderRadius: 6,
                     paddingHorizontal: 8,
                     paddingVertical: 2,
@@ -201,62 +228,39 @@ function RoutineCard({ routine, index }: { routine: Routine; index: number }) {
               </View>
             </View>
           </View>
+        </AnimatedPressable>
 
-          {/* Product thumbnails */}
-          {stepCount > 0 && (
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              style={{ marginBottom: 16 }}
-              contentContainerStyle={{ gap: 8 }}
-            >
-              {(routine.steps ?? []).slice(0, 8).map((step) => (
-                <View
-                  key={step.id}
-                  style={{
-                    width: 52,
-                    height: 52,
-                    borderRadius: 12,
-                    overflow: 'hidden',
-                    backgroundColor: COLORS.surfaceSecondary,
-                    borderWidth: 1,
-                    borderColor: COLORS.border,
-                  }}
-                >
-                  {step.product?.image_url ? (
-                    <Image
-                      source={resolveImageSource(step.product.image_url)}
-                      style={{ width: 52, height: 52 }}
-                      contentFit="cover"
-                    />
-                  ) : (
-                    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-                      <Text style={{ fontSize: 22 }}>🧴</Text>
-                    </View>
-                  )}
-                </View>
-              ))}
-            </ScrollView>
-          )}
-
-          {/* Start button */}
-          <AnimatedPressable onPress={handleStart}>
-            <View
-              style={{
-                backgroundColor: accentColor,
-                borderRadius: 12,
-                height: 44,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Text style={{ fontSize: 15, fontFamily: 'Nunito_700Bold', color: '#fff' }}>
-                Start routine
+        {/* Step rows */}
+        {stepCount > 0 && (
+          <View style={{ marginBottom: 14 }}>
+            {(routine.steps ?? []).slice(0, 4).map((step, i) => (
+              <RoutineStepRow key={step.id} step={step} index={i} />
+            ))}
+            {stepCount > 4 && (
+              <Text style={{ fontSize: 12, fontFamily: 'Nunito_500Medium', color: COLORS.textTertiary, textAlign: 'center', marginTop: 2 }}>
+                +{stepCount - 4} more steps
               </Text>
-            </View>
-          </AnimatedPressable>
-        </View>
-      </AnimatedPressable>
+            )}
+          </View>
+        )}
+
+        {/* Start button */}
+        <AnimatedPressable onPress={handleStart}>
+          <View
+            style={{
+              backgroundColor: accentColor,
+              borderRadius: 12,
+              height: 44,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Text style={{ fontSize: 15, fontFamily: 'Nunito_700Bold', color: '#fff' }}>
+              Start routine
+            </Text>
+          </View>
+        </AnimatedPressable>
+      </View>
     </AnimatedListItem>
   );
 }
@@ -273,6 +277,7 @@ export default function RoutineScreen() {
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
   const firstName = user?.name?.split(' ')[0] ?? 'gorgeous';
+  const initials = (user?.name ?? 'G').split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2);
 
   const fetchRoutines = useCallback(async () => {
     console.log('[Routine] Fetching routines');
@@ -301,10 +306,14 @@ export default function RoutineScreen() {
     fetchRoutines();
   };
 
-  const morningRoutines = (routines ?? []).filter((r) => r.time_of_day === 'morning' || r.time_of_day === 'both');
-  const eveningRoutines = (routines ?? []).filter((r) => r.time_of_day === 'evening' || r.time_of_day === 'both');
-  const morningDone = morningRoutines.length > 0 ? 0 : 0;
-  const eveningDone = eveningRoutines.length > 0 ? 0 : 0;
+  // Date strip
+  const today = new Date();
+  const dateStrip = Array.from({ length: 5 }, (_, i) => {
+    const d = new Date(today);
+    d.setDate(today.getDate() - 2 + i);
+    return d;
+  });
+  const DAY_NAMES = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 
   return (
     <View style={{ flex: 1, backgroundColor: COLORS.background }}>
@@ -316,65 +325,100 @@ export default function RoutineScreen() {
         }}
         showsVerticalScrollIndicator={false}
         refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={onRefresh}
-            tintColor={COLORS.primary}
-          />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={COLORS.primary} />
         }
       >
         {/* Header */}
-        <View style={{ marginBottom: 24 }}>
-          <Text style={{ fontSize: 13, fontFamily: 'Nunito_500Medium', color: COLORS.textTertiary, marginBottom: 4 }}>
-            {greeting}
-          </Text>
-          <Text style={{ fontSize: 28, fontFamily: 'Nunito_800ExtraBold', color: COLORS.text, letterSpacing: -0.5 }}>
-            {firstName}
-            <Text style={{ fontSize: 26 }}> ✨</Text>
-          </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
+          <View>
+            <Text style={{ fontSize: 13, fontFamily: 'Nunito_500Medium', color: COLORS.textTertiary, marginBottom: 2 }}>
+              {greeting}
+            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Text style={{ fontSize: 28, fontFamily: 'Nunito_800ExtraBold', color: COLORS.text, letterSpacing: -0.5 }}>
+                {firstName}
+              </Text>
+              <Text style={{ fontSize: 24 }}>✨</Text>
+            </View>
+          </View>
+          {/* Avatar */}
+          <View
+            style={{
+              width: 44,
+              height: 44,
+              borderRadius: 22,
+              backgroundColor: COLORS.primaryMuted,
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderWidth: 2,
+              borderColor: COLORS.primary,
+            }}
+          >
+            <Text style={{ fontSize: 15, fontFamily: 'Nunito_700Bold', color: COLORS.primary }}>
+              {initials}
+            </Text>
+          </View>
         </View>
 
-        {/* Progress card */}
+        {/* Date strip */}
         <AnimatedListItem index={0}>
           <View
             style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
               backgroundColor: COLORS.surface,
-              borderRadius: 20,
-              padding: 20,
-              marginBottom: 28,
+              borderRadius: 16,
+              padding: 12,
+              marginBottom: 24,
               borderWidth: 1,
               borderColor: COLORS.border,
-              boxShadow: '0 2px 12px rgba(232,116,138,0.08)',
+              // @ts-expect-error boxShadow is valid in RN new arch
+              boxShadow: CARD_SHADOW,
             }}
           >
-            <Text style={{ fontSize: 15, fontFamily: 'Nunito_700Bold', color: COLORS.text, marginBottom: 16 }}>
-              Today's progress
-            </Text>
-            <View style={{ flexDirection: 'row', gap: 24 }}>
-              <View style={{ alignItems: 'center', gap: 8 }}>
-                <ProgressRing progress={morningDone} color={COLORS.accent} />
-                <Text style={{ fontSize: 12, fontFamily: 'Nunito_600SemiBold', color: COLORS.textSecondary }}>
-                  Morning
-                </Text>
-              </View>
-              <View style={{ alignItems: 'center', gap: 8 }}>
-                <ProgressRing progress={eveningDone} color="#9B72CF" />
-                <Text style={{ fontSize: 12, fontFamily: 'Nunito_600SemiBold', color: COLORS.textSecondary }}>
-                  Evening
-                </Text>
-              </View>
-              <View style={{ flex: 1, justifyContent: 'center' }}>
-                <Text style={{ fontSize: 13, fontFamily: 'Nunito_500Medium', color: COLORS.textTertiary, lineHeight: 20 }}>
-                  {routines.length === 0
-                    ? 'Create your first routine to start tracking'
-                    : `${routines.length} routine${routines.length !== 1 ? 's' : ''} ready`}
-                </Text>
-              </View>
-            </View>
+            {dateStrip.map((d, i) => {
+              const isToday = d.toDateString() === today.toDateString();
+              const dayName = DAY_NAMES[d.getDay()];
+              const dayNum = String(d.getDate());
+              return (
+                <View key={i} style={{ flex: 1, alignItems: 'center', gap: 4 }}>
+                  <Text
+                    style={{
+                      fontSize: 10,
+                      fontFamily: 'Nunito_700Bold',
+                      color: isToday ? COLORS.primary : COLORS.textTertiary,
+                      letterSpacing: 0.5,
+                    }}
+                  >
+                    {dayName}
+                  </Text>
+                  <View
+                    style={{
+                      width: 36,
+                      height: 36,
+                      borderRadius: 18,
+                      backgroundColor: isToday ? COLORS.primary : 'transparent',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <Text
+                      style={{
+                        fontSize: 16,
+                        fontFamily: 'Nunito_700Bold',
+                        color: isToday ? '#fff' : COLORS.text,
+                      }}
+                    >
+                      {dayNum}
+                    </Text>
+                  </View>
+                </View>
+              );
+            })}
           </View>
         </AnimatedListItem>
 
-        {/* Section title */}
+        {/* Section header */}
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
           <Text style={{ fontSize: 18, fontFamily: 'Nunito_700Bold', color: COLORS.text }}>
             My routines
@@ -424,11 +468,9 @@ export default function RoutineScreen() {
                     <SkeletonBox width="40%" height={10} />
                   </View>
                 </View>
-                <View style={{ flexDirection: 'row', gap: 8 }}>
-                  {[0, 1, 2].map((j) => (
-                    <SkeletonBox key={j} width={52} height={52} borderRadius={12} />
-                  ))}
-                </View>
+                {[0, 1, 2].map((j) => (
+                  <SkeletonBox key={j} width="100%" height={72} borderRadius={16} />
+                ))}
                 <SkeletonBox width="100%" height={44} borderRadius={12} />
               </View>
             ))}
@@ -439,7 +481,7 @@ export default function RoutineScreen() {
         {!loading && error ? (
           <View
             style={{
-              backgroundColor: "#ffa2a2",
+              backgroundColor: COLORS.surface,
               borderRadius: 20,
               padding: 32,
               alignItems: 'center',
@@ -473,7 +515,8 @@ export default function RoutineScreen() {
                 alignItems: 'center',
                 borderWidth: 1,
                 borderColor: COLORS.border,
-                boxShadow: '0 2px 12px rgba(232,116,138,0.06)',
+                // @ts-expect-error boxShadow is valid in RN new arch
+                boxShadow: CARD_SHADOW,
               }}
             >
               <View
@@ -518,7 +561,8 @@ export default function RoutineScreen() {
                     flexDirection: 'row',
                     alignItems: 'center',
                     gap: 8,
-                    boxShadow: '0 4px 16px rgba(232,116,138,0.3)',
+                    // @ts-expect-error boxShadow is valid in RN new arch
+                    boxShadow: '0 4px 16px rgba(240,123,90,0.3)',
                   }}
                 >
                   <Sparkles size={18} color="#fff" />
@@ -558,7 +602,8 @@ export default function RoutineScreen() {
               backgroundColor: COLORS.primary,
               alignItems: 'center',
               justifyContent: 'center',
-              boxShadow: '0 4px 20px rgba(232,116,138,0.4)',
+              // @ts-expect-error boxShadow is valid in RN new arch
+              boxShadow: '0 4px 20px rgba(240,123,90,0.4)',
             }}
           >
             <Plus size={24} color="#fff" />

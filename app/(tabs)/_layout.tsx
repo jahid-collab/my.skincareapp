@@ -57,13 +57,13 @@ function SkincareTabBar() {
           borderRadius: 32,
           overflow: 'hidden',
           width: tabBarWidth,
-          boxShadow: '0 4px 24px rgba(232,116,138,0.18)',
+          boxShadow: '0 4px 24px rgba(240,123,90,0.16)',
           borderWidth: 1.5,
           borderColor: 'rgba(255,255,255,0.9)',
         }}
       >
         <BlurView
-          intensity={70}
+          intensity={75}
           tint="light"
           style={{ flexDirection: 'row', paddingHorizontal: 6, paddingVertical: 6 }}
         >

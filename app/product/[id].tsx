@@ -11,7 +11,7 @@ import {
 import { useLocalSearchParams, useRouter, Stack } from 'expo-router';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { COLORS } from '@/constants/Colors';
+import { COLORS, CARD_SHADOW } from '@/constants/Colors';
 import { AnimatedPressable } from '@/components/AnimatedPressable';
 import { apiGet, authenticatedGet, authenticatedPost } from '@/utils/api';
 import { Plus, X, Check } from 'lucide-react-native';
@@ -115,7 +115,7 @@ function AddToRoutineSheet({
   return (
     <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 999 }}>
       <TouchableOpacity
-        style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.3)' }}
+        style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.25)' }}
         onPress={onClose}
         activeOpacity={1}
       />
@@ -126,8 +126,8 @@ function AddToRoutineSheet({
           left: 0,
           right: 0,
           backgroundColor: COLORS.surface,
-          borderTopLeftRadius: 24,
-          borderTopRightRadius: 24,
+          borderTopLeftRadius: 28,
+          borderTopRightRadius: 28,
           maxHeight: '60%',
           transform: [{ translateY: slideAnim }],
         }}
@@ -146,11 +146,9 @@ function AddToRoutineSheet({
             </TouchableOpacity>
           </View>
           <Text style={{ fontSize: 13, fontFamily: 'Nunito_400Regular', color: COLORS.textSecondary, marginBottom: 16 }}>
-            Choose which routine to add
-            {' '}
+            Choose which routine to add{' '}
             <Text style={{ fontFamily: 'Nunito_600SemiBold', color: COLORS.text }}>{product?.name}</Text>
-            {' '}
-            to
+            {' '}to
           </Text>
         </View>
 
@@ -181,8 +179,8 @@ function AddToRoutineSheet({
               const isMorning = routine.time_of_day === 'morning';
               const isEvening = routine.time_of_day === 'evening';
               const emoji = isMorning ? '☀️' : isEvening ? '🌙' : '✨';
-              const color = isMorning ? '#F4A261' : isEvening ? '#9B72CF' : COLORS.primary;
-              const bg = isMorning ? '#FFF8E7' : isEvening ? '#F0EBF8' : COLORS.primaryMuted;
+              const color = isMorning ? COLORS.warning : isEvening ? '#9B72CF' : COLORS.primary;
+              const bg = isMorning ? COLORS.accentYellow : isEvening ? COLORS.accentLavender : COLORS.primaryMuted;
 
               return (
                 <TouchableOpacity
@@ -272,8 +270,17 @@ export default function ProductDetailScreen() {
     fetchProduct();
   }, [fetchProduct]);
 
-  const categoryBg = COLORS.primaryMuted;
-  const categoryText = COLORS.primary;
+  const routineTip = product?.category === 'Cleanser'
+    ? 'Use as step 1 — always cleanse first'
+    : product?.category === 'Toner'
+    ? 'Use after cleansing as step 2'
+    : product?.category === 'Serum'
+    ? 'Apply after toner, before moisturizer'
+    : product?.category === 'Moisturizer'
+    ? 'Apply as one of the last steps'
+    : product?.category === 'Sunscreen'
+    ? 'Always apply last in your morning routine'
+    : 'Add to your routine for best results';
 
   return (
     <View style={{ flex: 1, backgroundColor: COLORS.background }}>
@@ -290,7 +297,7 @@ export default function ProductDetailScreen() {
 
       {loading ? (
         <ScrollView contentContainerStyle={{ paddingTop: insets.top + 60, paddingHorizontal: 20, paddingBottom: 120 }}>
-          <SkeletonBox width="100%" height={240} borderRadius={0} />
+          <SkeletonBox width="100%" height={280} borderRadius={0} />
           <View style={{ paddingTop: 20, gap: 12 }}>
             <SkeletonBox width="70%" height={28} />
             <SkeletonBox width="40%" height={18} />
@@ -303,6 +310,9 @@ export default function ProductDetailScreen() {
           <Text style={{ fontSize: 32, marginBottom: 12 }}>😕</Text>
           <Text style={{ fontSize: 16, fontFamily: 'Nunito_700Bold', color: COLORS.text, marginBottom: 6 }}>
             Couldn't load product
+          </Text>
+          <Text style={{ fontSize: 14, fontFamily: 'Nunito_400Regular', color: COLORS.textSecondary, textAlign: 'center', marginBottom: 16 }}>
+            Check your connection and try again
           </Text>
           <AnimatedPressable onPress={fetchProduct}>
             <View style={{ backgroundColor: COLORS.primaryMuted, borderRadius: 10, paddingHorizontal: 20, paddingVertical: 10 }}>
@@ -317,11 +327,11 @@ export default function ProductDetailScreen() {
             showsVerticalScrollIndicator={false}
           >
             {/* Hero image */}
-            <View style={{ height: 280, backgroundColor: COLORS.surfaceSecondary }}>
+            <View style={{ height: 300, backgroundColor: COLORS.surfaceSecondary }}>
               {product.image_url ? (
                 <Image
                   source={resolveImageSource(product.image_url)}
-                  style={{ width: '100%', height: 280 }}
+                  style={{ width: '100%', height: 300 }}
                   contentFit="cover"
                 />
               ) : (
@@ -329,20 +339,43 @@ export default function ProductDetailScreen() {
                   <Text style={{ fontSize: 80 }}>🧴</Text>
                 </View>
               )}
+              {/* Gradient overlay at bottom */}
+              <View
+                style={{
+                  position: 'absolute',
+                  bottom: 0,
+                  left: 0,
+                  right: 0,
+                  height: 80,
+                  background: 'linear-gradient(transparent, rgba(253,248,246,0.8))',
+                }}
+              />
             </View>
 
             {/* Content */}
-            <View style={{ paddingHorizontal: 20, paddingTop: 24, gap: 16 }}>
+            <View style={{ paddingHorizontal: 20, paddingTop: 20, gap: 16 }}>
               {/* Badges */}
               <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-                <View style={{ backgroundColor: categoryBg, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 5 }}>
-                  <Text style={{ fontSize: 12, fontFamily: 'Nunito_600SemiBold', color: categoryText }}>
+                <View style={{
+                  backgroundColor: COLORS.primaryMuted,
+                  borderRadius: 8,
+                  paddingHorizontal: 12,
+                  paddingVertical: 5,
+                }}>
+                  <Text style={{ fontSize: 11, fontFamily: 'Nunito_700Bold', color: COLORS.primary, textTransform: 'uppercase', letterSpacing: 0.5 }}>
                     {product.category ?? 'Skincare'}
                   </Text>
                 </View>
                 {product.skin_type ? (
-                  <View style={{ backgroundColor: COLORS.surfaceSecondary, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 5, borderWidth: 1, borderColor: COLORS.border }}>
-                    <Text style={{ fontSize: 12, fontFamily: 'Nunito_600SemiBold', color: COLORS.textSecondary }}>
+                  <View style={{
+                    backgroundColor: COLORS.surfaceSecondary,
+                    borderRadius: 8,
+                    paddingHorizontal: 12,
+                    paddingVertical: 5,
+                    borderWidth: 1,
+                    borderColor: COLORS.border,
+                  }}>
+                    <Text style={{ fontSize: 11, fontFamily: 'Nunito_600SemiBold', color: COLORS.textSecondary }}>
                       {product.skin_type}
                     </Text>
                   </View>
@@ -368,6 +401,8 @@ export default function ProductDetailScreen() {
                     padding: 16,
                     borderWidth: 1,
                     borderColor: COLORS.border,
+                    // @ts-expect-error boxShadow is valid in RN new arch
+                    boxShadow: CARD_SHADOW,
                   }}
                 >
                   <Text style={{ fontSize: 13, fontFamily: 'Nunito_600SemiBold', color: COLORS.textSecondary, marginBottom: 8 }}>
@@ -379,7 +414,7 @@ export default function ProductDetailScreen() {
                 </View>
               ) : null}
 
-              {/* Step suggestion */}
+              {/* Routine tip */}
               <View
                 style={{
                   backgroundColor: COLORS.primaryMuted,
@@ -388,6 +423,8 @@ export default function ProductDetailScreen() {
                   flexDirection: 'row',
                   alignItems: 'center',
                   gap: 12,
+                  borderWidth: 1,
+                  borderColor: COLORS.border,
                 }}
               >
                 <Text style={{ fontSize: 28 }}>💡</Text>
@@ -396,24 +433,14 @@ export default function ProductDetailScreen() {
                     Routine tip
                   </Text>
                   <Text style={{ fontSize: 13, fontFamily: 'Nunito_400Regular', color: COLORS.textSecondary, lineHeight: 20 }}>
-                    {product.category === 'Cleanser'
-                      ? 'Use as step 1 — always cleanse first'
-                      : product.category === 'Toner'
-                      ? 'Use after cleansing as step 2'
-                      : product.category === 'Serum'
-                      ? 'Apply after toner, before moisturizer'
-                      : product.category === 'Moisturizer'
-                      ? 'Apply as one of the last steps'
-                      : product.category === 'Sunscreen'
-                      ? 'Always apply last in your morning routine'
-                      : 'Add to your routine for best results'}
+                    {routineTip}
                   </Text>
                 </View>
               </View>
             </View>
           </ScrollView>
 
-          {/* Add to Routine button */}
+          {/* Add to Routine CTA */}
           <View
             style={{
               position: 'absolute',
@@ -443,7 +470,8 @@ export default function ProductDetailScreen() {
                   justifyContent: 'center',
                   flexDirection: 'row',
                   gap: 8,
-                  boxShadow: '0 4px 16px rgba(232,116,138,0.35)',
+                  // @ts-expect-error boxShadow is valid in RN new arch
+                  boxShadow: '0 4px 16px rgba(240,123,90,0.35)',
                 }}
               >
                 <Plus size={20} color="#fff" />

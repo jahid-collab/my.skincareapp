@@ -10,7 +10,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { COLORS } from '@/constants/Colors';
+import { COLORS, PASTEL_COLORS, CARD_SHADOW } from '@/constants/Colors';
 import { AnimatedPressable } from '@/components/AnimatedPressable';
 import { authenticatedGet, authenticatedPost, authenticatedPut } from '@/utils/api';
 import * as Haptics from 'expo-haptics';
@@ -109,7 +109,6 @@ export default function JournalScreen() {
   const [error, setError] = useState('');
   const [refreshing, setRefreshing] = useState(false);
 
-  // Today's log form
   const todayStr = new Date().toISOString().split('T')[0];
   const [selectedCondition, setSelectedCondition] = useState('');
   const [notes, setNotes] = useState('');
@@ -124,7 +123,6 @@ export default function JournalScreen() {
       console.log(`[Journal] Fetched ${data.length} logs`);
       setLogs(data);
       setError('');
-      // Pre-fill today's log if exists
       const todayLog = data.find((l) => l.date?.startsWith(todayStr));
       if (todayLog) {
         setSelectedCondition(todayLog.condition ?? '');
@@ -193,7 +191,6 @@ export default function JournalScreen() {
 
   const streak = computeStreak(logs);
   const recentLogs = logs.filter((l) => !l.date?.startsWith(todayStr)).slice(0, 10);
-
   const todayDisplay = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 
   return (
@@ -219,15 +216,15 @@ export default function JournalScreen() {
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
-                backgroundColor: '#FFF3E0',
+                backgroundColor: COLORS.accentYellow,
                 borderRadius: 20,
                 paddingHorizontal: 12,
                 paddingVertical: 6,
                 gap: 4,
               }}
             >
-              <Flame size={16} color="#F4A261" />
-              <Text style={{ fontSize: 14, fontFamily: 'Nunito_700Bold', color: '#F4A261' }}>
+              <Flame size={16} color={COLORS.warning} />
+              <Text style={{ fontSize: 14, fontFamily: 'Nunito_700Bold', color: COLORS.warning }}>
                 {streak}
                 <Text style={{ fontFamily: 'Nunito_500Medium' }}> day streak</Text>
               </Text>
@@ -245,7 +242,8 @@ export default function JournalScreen() {
               marginBottom: 24,
               borderWidth: 1,
               borderColor: COLORS.border,
-              boxShadow: '0 2px 12px rgba(232,116,138,0.08)',
+              // @ts-expect-error boxShadow is valid in RN new arch
+              boxShadow: CARD_SHADOW,
             }}
           >
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
@@ -307,16 +305,16 @@ export default function JournalScreen() {
                   flexDirection: 'row',
                   alignItems: 'center',
                   gap: 8,
-                  backgroundColor: morningDone ? '#FFF8E7' : COLORS.surfaceSecondary,
+                  backgroundColor: morningDone ? COLORS.accentYellow : COLORS.surfaceSecondary,
                   borderRadius: 12,
                   padding: 12,
                   borderWidth: 1,
-                  borderColor: morningDone ? '#F4A261' : 'transparent',
+                  borderColor: morningDone ? COLORS.warning : 'transparent',
                 }}
                 activeOpacity={0.8}
               >
                 <Text style={{ fontSize: 18 }}>{morningDone ? '☀️' : '🌤️'}</Text>
-                <Text style={{ fontSize: 13, fontFamily: 'Nunito_600SemiBold', color: morningDone ? '#F4A261' : COLORS.textSecondary }}>
+                <Text style={{ fontSize: 13, fontFamily: 'Nunito_600SemiBold', color: morningDone ? COLORS.warning : COLORS.textSecondary }}>
                   Morning done
                 </Text>
               </TouchableOpacity>
@@ -330,7 +328,7 @@ export default function JournalScreen() {
                   flexDirection: 'row',
                   alignItems: 'center',
                   gap: 8,
-                  backgroundColor: eveningDone ? '#F0EBF8' : COLORS.surfaceSecondary,
+                  backgroundColor: eveningDone ? COLORS.accentLavender : COLORS.surfaceSecondary,
                   borderRadius: 12,
                   padding: 12,
                   borderWidth: 1,
@@ -379,7 +377,8 @@ export default function JournalScreen() {
                   height: 48,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  boxShadow: selectedCondition ? '0 4px 16px rgba(232,116,138,0.3)' : undefined,
+                  // @ts-expect-error boxShadow is valid in RN new arch
+                  boxShadow: selectedCondition ? '0 4px 16px rgba(240,123,90,0.3)' : undefined,
                 }}
               >
                 {saving ? (
@@ -419,6 +418,7 @@ export default function JournalScreen() {
                 const emoji = getConditionEmoji(log.condition);
                 const label = getConditionLabel(log.condition);
                 const dateLabel = formatDate(log.date);
+                const pastelBg = PASTEL_COLORS[index % PASTEL_COLORS.length];
                 return (
                   <AnimatedListItem key={log.id} index={index + 1}>
                     <View
@@ -431,6 +431,8 @@ export default function JournalScreen() {
                         flexDirection: 'row',
                         alignItems: 'center',
                         gap: 12,
+                        // @ts-expect-error boxShadow is valid in RN new arch
+                        boxShadow: CARD_SHADOW,
                       }}
                     >
                       <View
@@ -438,7 +440,7 @@ export default function JournalScreen() {
                           width: 44,
                           height: 44,
                           borderRadius: 14,
-                          backgroundColor: COLORS.primaryMuted,
+                          backgroundColor: pastelBg,
                           alignItems: 'center',
                           justifyContent: 'center',
                         }}
@@ -456,12 +458,12 @@ export default function JournalScreen() {
                         </View>
                         <View style={{ flexDirection: 'row', gap: 6 }}>
                           {log.morning_completed && (
-                            <View style={{ backgroundColor: '#FFF8E7', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2 }}>
-                              <Text style={{ fontSize: 10, fontFamily: 'Nunito_600SemiBold', color: '#F4A261' }}>☀️ AM</Text>
+                            <View style={{ backgroundColor: COLORS.accentYellow, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2 }}>
+                              <Text style={{ fontSize: 10, fontFamily: 'Nunito_600SemiBold', color: COLORS.warning }}>☀️ AM</Text>
                             </View>
                           )}
                           {log.evening_completed && (
-                            <View style={{ backgroundColor: '#F0EBF8', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2 }}>
+                            <View style={{ backgroundColor: COLORS.accentLavender, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2 }}>
                               <Text style={{ fontSize: 10, fontFamily: 'Nunito_600SemiBold', color: '#9B72CF' }}>🌙 PM</Text>
                             </View>
                           )}
