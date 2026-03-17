@@ -1,16 +1,27 @@
 export const COLORS = {
-  primary: '#E8748A',
-  primaryMuted: '#FCE8EC',
-  accent: '#F4A261',
-  background: '#FDF8F5',
+  background: '#FAF7F5',
   surface: '#FFFFFF',
-  surfaceSecondary: '#FDF0EC',
-  text: '#1A1218',
-  textSecondary: '#8B6B75',
-  textTertiary: '#C4A0AC',
-  border: 'rgba(232, 116, 138, 0.12)',
-  borderStrong: 'rgba(232, 116, 138, 0.25)',
+  surfaceSecondary: '#F5F0EB',
+  primary: '#E8856A',
+  primaryMuted: '#FDEEE9',
+  accent: '#A8D5D1',
+  accentYellow: '#F9EDD3',
+  accentLavender: '#E8E4F0',
+  accentPink: '#FCE8EC',
+  text: '#1C1C1E',
+  textSecondary: '#8A8A8E',
+  textTertiary: '#C7C7CC',
+  border: 'rgba(0,0,0,0.06)',
+  borderStrong: 'rgba(0,0,0,0.12)',
   danger: '#E53E3E',
   success: '#38A169',
-  divider: 'rgba(232, 116, 138, 0.06)',
+  divider: 'rgba(0,0,0,0.04)',
 };
+
+export const PASTEL_CARDS = [
+  '#D6EEE9', // mint
+  '#FDEEE9', // peach
+  '#E8E4F0', // lavender
+  '#F9EDD3', // yellow
+  '#FCE8EC', // pink
+];

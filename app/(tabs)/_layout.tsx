@@ -1,37 +1,34 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { Tabs, useRouter, usePathname } from 'expo-router';
-import { BlurView } from 'expo-blur';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { IconSymbol } from '@/components/IconSymbol';
+import { Home, ShoppingBag, Heart, User } from 'lucide-react-native';
 import { COLORS } from '@/constants/Colors';
 
 const TABS = [
   {
     name: '(home)',
     route: '/(tabs)/(home)',
-    label: 'Routine',
-    icon: 'auto_awesome' as const,
+    label: 'Home',
+    Icon: Home,
   },
   {
     name: '(products)',
     route: '/(tabs)/(products)',
     label: 'Products',
-    icon: 'shopping_bag' as const,
+    Icon: ShoppingBag,
   },
   {
     name: '(journal)',
     route: '/(tabs)/(journal)',
     label: 'Journal',
-    icon: 'favorite' as const,
+    Icon: Heart,
   },
 ];
 
 function SkincareTabBar() {
   const router = useRouter();
   const pathname = usePathname();
-  const { width } = useWindowDimensions();
-  const tabBarWidth = Math.min(width - 48, 360);
 
   const activeIndex = TABS.findIndex((t) => {
     const seg = t.name.replace(/[()]/g, '');
@@ -47,65 +44,48 @@ function SkincareTabBar() {
         bottom: 0,
         left: 0,
         right: 0,
-        alignItems: 'center',
-        zIndex: 100,
+        backgroundColor: COLORS.surface,
+        borderTopWidth: 1,
+        borderTopColor: COLORS.border,
       }}
     >
-      <View
-        style={{
-          marginBottom: 16,
-          borderRadius: 32,
-          overflow: 'hidden',
-          width: tabBarWidth,
-          boxShadow: '0 4px 24px rgba(232,116,138,0.18)',
-          borderWidth: 1.5,
-          borderColor: 'rgba(255,255,255,0.9)',
-        }}
-      >
-        <BlurView
-          intensity={70}
-          tint="light"
-          style={{ flexDirection: 'row', paddingHorizontal: 6, paddingVertical: 6 }}
-        >
-          {TABS.map((tab, index) => {
-            const isActive = currentIndex === index;
-            return (
-              <TouchableOpacity
-                key={tab.name}
-                onPress={() => {
-                  console.log(`[Tab] Navigating to ${tab.label}`);
-                  router.push(tab.route as any);
-                }}
+      <View style={{ flexDirection: 'row', paddingVertical: 8 }}>
+        {TABS.map((tab, index) => {
+          const isActive = currentIndex === index;
+          const { Icon } = tab;
+          return (
+            <TouchableOpacity
+              key={tab.name}
+              onPress={() => {
+                console.log(`[Tab] Navigating to ${tab.label}`);
+                router.push(tab.route as any);
+              }}
+              style={{
+                flex: 1,
+                alignItems: 'center',
+                justifyContent: 'center',
+                paddingVertical: 6,
+                gap: 4,
+              }}
+              activeOpacity={0.7}
+            >
+              <Icon
+                size={22}
+                color={isActive ? COLORS.primary : COLORS.textTertiary}
+                strokeWidth={isActive ? 2.5 : 1.8}
+              />
+              <Text
                 style={{
-                  flex: 1,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  paddingVertical: 9,
-                  borderRadius: 26,
-                  backgroundColor: isActive ? COLORS.primary : 'transparent',
-                  gap: 3,
+                  fontSize: 10,
+                  fontFamily: isActive ? 'Nunito_700Bold' : 'Nunito_500Medium',
+                  color: isActive ? COLORS.primary : COLORS.textTertiary,
                 }}
-                activeOpacity={0.8}
               >
-                <IconSymbol
-                  android_material_icon_name={tab.icon}
-                  ios_icon_name={tab.icon}
-                  size={22}
-                  color={isActive ? '#fff' : COLORS.textTertiary}
-                />
-                <Text
-                  style={{
-                    fontSize: 10,
-                    fontFamily: isActive ? 'Nunito_700Bold' : 'Nunito_500Medium',
-                    color: isActive ? '#fff' : COLORS.textTertiary,
-                  }}
-                >
-                  {tab.label}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </BlurView>
+                {tab.label}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
       </View>
     </SafeAreaView>
   );

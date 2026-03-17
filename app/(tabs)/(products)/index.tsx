@@ -12,9 +12,9 @@ import {
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { COLORS } from '@/constants/Colors';
+import { COLORS, PASTEL_CARDS } from '@/constants/Colors';
 import { AnimatedPressable } from '@/components/AnimatedPressable';
-import { Search } from 'lucide-react-native';
+import { Search, Heart } from 'lucide-react-native';
 import { BACKEND_URL } from '@/utils/api';
 
 const BASE_URL = BACKEND_URL || 'https://uhqwkrf7m6yfh4t2xr9t4gsgc7gy7yjy.app.specular.dev';
@@ -38,13 +38,23 @@ interface SearchResult {
 
 const CATEGORIES = ['All', 'Cleanser', 'Toner', 'Serum', 'Moisturizer', 'Sunscreen', 'Eye Cream', 'Mask', 'Exfoliant'];
 
-function resolveImageSource(source: string | number | ImageSourcePropType | undefined): ImageSourcePropType {
+function resolveImageSource(
+  source: string | number | ImageSourcePropType | undefined
+): ImageSourcePropType {
   if (!source) return { uri: '' };
   if (typeof source === 'string') return { uri: source };
   return source as ImageSourcePropType;
 }
 
-function SkeletonBox({ width, height, borderRadius = 8 }: { width: number | string; height: number; borderRadius?: number }) {
+function SkeletonBox({
+  width,
+  height,
+  borderRadius = 8,
+}: {
+  width: number | string;
+  height: number;
+  borderRadius?: number;
+}) {
   const opacity = useRef(new Animated.Value(0.3)).current;
   useEffect(() => {
     const anim = Animated.loop(
@@ -57,33 +67,9 @@ function SkeletonBox({ width, height, borderRadius = 8 }: { width: number | stri
     return () => anim.stop();
   }, [opacity]);
   return (
-    <Animated.View style={{ width, height, borderRadius, backgroundColor: COLORS.primaryMuted, opacity }} />
-  );
-}
-
-function SearchSkeletons() {
-  return (
-    <View style={{ paddingHorizontal: 20, paddingTop: 8 }}>
-      <View style={{ backgroundColor: COLORS.primaryMuted, borderRadius: 12, padding: 14, marginBottom: 16, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Text style={{ fontSize: 16 }}>✨</Text>
-        <Text style={{ fontSize: 13, fontFamily: 'Nunito_500Medium', color: COLORS.primary, fontStyle: 'italic' }}>
-          Finding products for you...
-        </Text>
-      </View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-        {[0, 1, 2, 3].map((i) => (
-          <View key={i} style={{ width: '47%', backgroundColor: COLORS.surface, borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: COLORS.border }}>
-            <SkeletonBox width="100%" height={140} borderRadius={0} />
-            <View style={{ padding: 12, gap: 8 }}>
-              <SkeletonBox width={60} height={16} borderRadius={6} />
-              <SkeletonBox width="80%" height={14} />
-              <SkeletonBox width="50%" height={12} />
-              <SkeletonBox width="90%" height={11} />
-            </View>
-          </View>
-        ))}
-      </View>
-    </View>
+    <Animated.View
+      style={{ width, height, borderRadius, backgroundColor: COLORS.surfaceSecondary, opacity }}
+    />
   );
 }
 
@@ -97,60 +83,61 @@ function AnimatedListItem({ index, children }: { index: number; children: React.
     ]).start();
   }, [index, opacity, translateY]);
   return (
-    <Animated.View style={{ opacity, transform: [{ translateY }] }}>
-      {children}
-    </Animated.View>
+    <Animated.View style={{ opacity, transform: [{ translateY }] }}>{children}</Animated.View>
   );
 }
 
-function CategoryChip({ cat, isActive, onPress }: { cat: string; isActive: boolean; onPress: () => void }) {
-  const bgAnim = useRef(new Animated.Value(isActive ? 1 : 0)).current;
-  const prevActive = useRef(isActive);
-
-  useEffect(() => {
-    if (prevActive.current !== isActive) {
-      prevActive.current = isActive;
-      Animated.timing(bgAnim, {
-        toValue: isActive ? 1 : 0,
-        duration: 200,
-        useNativeDriver: false,
-      }).start();
-    }
-  }, [isActive, bgAnim]);
-
-  const backgroundColor = bgAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [COLORS.surface, COLORS.primary],
-  });
-  const borderColor = bgAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [COLORS.border, COLORS.primary],
-  });
-  const textColor = isActive ? '#fff' : COLORS.textSecondary;
-
+function CategoryChip({
+  cat,
+  isActive,
+  onPress,
+}: {
+  cat: string;
+  isActive: boolean;
+  onPress: () => void;
+}) {
   return (
-    <TouchableOpacity onPress={onPress} activeOpacity={0.8}>
-      <Animated.View style={{
-        backgroundColor,
-        borderRadius: 20,
-        paddingHorizontal: 16,
+    <TouchableOpacity
+      onPress={onPress}
+      activeOpacity={0.8}
+      style={{
+        paddingHorizontal: 18,
         paddingVertical: 8,
+        borderRadius: 20,
+        backgroundColor: isActive ? COLORS.primary : COLORS.surface,
         borderWidth: 1,
-        borderColor,
-      }}>
-        <Text style={{ fontSize: 13, fontFamily: 'Nunito_600SemiBold', color: textColor }}>
-          {cat}
-        </Text>
-      </Animated.View>
+        borderColor: isActive ? COLORS.primary : COLORS.border,
+      }}
+    >
+      <Text
+        style={{
+          fontSize: 13,
+          fontFamily: 'Nunito_600SemiBold',
+          color: isActive ? '#fff' : COLORS.textSecondary,
+        }}
+      >
+        {cat}
+      </Text>
     </TouchableOpacity>
   );
 }
 
-function ProductCard({ product, index, isAiResult }: { product: Product; index: number; isAiResult: boolean }) {
+function ProductCard({
+  product,
+  index,
+  isAiResult,
+}: {
+  product: Product;
+  index: number;
+  isAiResult: boolean;
+}) {
   const router = useRouter();
+  const [hearted, setHearted] = useState(false);
+  const cardBg = PASTEL_CARDS[index % PASTEL_CARDS.length];
 
   const rawPrice = product.price;
-  const priceNum = rawPrice !== undefined && rawPrice !== null && rawPrice !== '' ? Number(rawPrice) : null;
+  const priceNum =
+    rawPrice !== undefined && rawPrice !== null && rawPrice !== '' ? Number(rawPrice) : null;
   const priceDisplay = priceNum !== null && !isNaN(priceNum) ? `$${priceNum.toFixed(2)}` : null;
 
   const handlePress = () => {
@@ -158,85 +145,122 @@ function ProductCard({ product, index, isAiResult }: { product: Product; index: 
     router.push(`/product/${product.id}`);
   };
 
+  const handleHeart = () => {
+    console.log(`[Products] Heart toggled for: ${product.name}, now: ${!hearted}`);
+    setHearted(!hearted);
+  };
+
   return (
     <AnimatedListItem index={index}>
       <AnimatedPressable onPress={handlePress} style={{ flex: 1 }}>
         <View
           style={{
-            backgroundColor: COLORS.surface,
-            borderRadius: 16,
+            borderRadius: 20,
             overflow: 'hidden',
-            borderWidth: 1,
-            borderColor: COLORS.border,
             flex: 1,
-            shadowColor: COLORS.primary,
-            shadowOffset: { width: 0, height: 2 },
-            shadowOpacity: 0.07,
-            shadowRadius: 8,
-            elevation: 2,
+            boxShadow: '0 2px 12px rgba(0,0,0,0.06)',
           }}
         >
-          {/* Image — taller at 168px */}
-          <View style={{ height: 168, backgroundColor: COLORS.surfaceSecondary, alignItems: 'center', justifyContent: 'center' }}>
+          {/* Pastel image area */}
+          <View
+            style={{
+              height: 160,
+              backgroundColor: cardBg,
+              alignItems: 'center',
+              justifyContent: 'center',
+              position: 'relative',
+            }}
+          >
             {product.image_url ? (
               <Image
                 source={resolveImageSource(product.image_url)}
-                style={{ width: '100%', height: 168 }}
-                contentFit="cover"
+                style={{ width: '80%', height: 130 }}
+                contentFit="contain"
               />
             ) : (
-              <Text style={{ fontSize: 52 }}>🧴</Text>
+              <Text style={{ fontSize: 60 }}>🧴</Text>
             )}
-            {isAiResult && (
-              <View style={{
+
+            {/* Heart button */}
+            <TouchableOpacity
+              onPress={handleHeart}
+              style={{
                 position: 'absolute',
-                top: 8,
-                right: 8,
-                backgroundColor: COLORS.primary,
-                borderRadius: 8,
-                paddingHorizontal: 6,
-                paddingVertical: 3,
-              }}>
-                <Text style={{ fontSize: 10, color: '#fff', fontFamily: 'Nunito_700Bold' }}>✨</Text>
+                top: 10,
+                right: 10,
+                width: 32,
+                height: 32,
+                borderRadius: 16,
+                backgroundColor: 'rgba(255,255,255,0.85)',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+              activeOpacity={0.8}
+            >
+              <Heart
+                size={16}
+                color={hearted ? COLORS.primary : COLORS.textTertiary}
+                fill={hearted ? COLORS.primary : 'transparent'}
+              />
+            </TouchableOpacity>
+
+            {isAiResult && (
+              <View
+                style={{
+                  position: 'absolute',
+                  top: 10,
+                  left: 10,
+                  backgroundColor: COLORS.primary,
+                  borderRadius: 8,
+                  paddingHorizontal: 6,
+                  paddingVertical: 3,
+                }}
+              >
+                <Text style={{ fontSize: 10, color: '#fff', fontFamily: 'Nunito_700Bold' }}>
+                  ✨ AI
+                </Text>
               </View>
             )}
           </View>
 
           {/* Info */}
-          <View style={{ padding: 12, gap: 4 }}>
-            <View style={{
-              backgroundColor: COLORS.primaryMuted,
-              borderRadius: 6,
-              paddingHorizontal: 8,
-              paddingVertical: 2,
-              alignSelf: 'flex-start',
-            }}>
-              <Text style={{ fontSize: 10, fontFamily: 'Nunito_600SemiBold', color: COLORS.primary }}>
-                {product.category ?? 'Skincare'}
-              </Text>
-            </View>
+          <View
+            style={{
+              backgroundColor: COLORS.surface,
+              padding: 12,
+              gap: 3,
+            }}
+          >
             <Text
-              style={{ fontSize: 14, fontFamily: 'Nunito_700Bold', color: COLORS.text, lineHeight: 20 }}
+              style={{
+                fontSize: 13,
+                fontFamily: 'Nunito_700Bold',
+                color: COLORS.text,
+                lineHeight: 18,
+              }}
               numberOfLines={2}
             >
               {product.name}
             </Text>
             <Text
-              style={{ fontSize: 12, fontFamily: 'Nunito_500Medium', color: COLORS.textSecondary }}
+              style={{
+                fontSize: 11,
+                fontFamily: 'Nunito_500Medium',
+                color: COLORS.textSecondary,
+              }}
               numberOfLines={1}
             >
               {product.brand}
             </Text>
-            {isAiResult && product.relevance_reason ? (
-              <Text
-                style={{ fontSize: 11, fontFamily: 'Nunito_400Regular', color: COLORS.textSecondary, lineHeight: 15, marginTop: 2 }}
-                numberOfLines={2}
-              >
-                {product.relevance_reason}
-              </Text>
-            ) : null}
             {priceDisplay !== null && (
-              <Text style={{ fontSize: 13, fontFamily: 'Nunito_700Bold', color: COLORS.primary, marginTop: 4 }}>
+              <Text
+                style={{
+                  fontSize: 13,
+                  fontFamily: 'Nunito_700Bold',
+                  color: COLORS.primary,
+                  marginTop: 2,
+                }}
+              >
                 {priceDisplay}
               </Text>
             )}
@@ -244,6 +268,60 @@ function ProductCard({ product, index, isAiResult }: { product: Product; index: 
         </View>
       </AnimatedPressable>
     </AnimatedListItem>
+  );
+}
+
+function SearchSkeletons() {
+  return (
+    <View style={{ paddingHorizontal: 20, paddingTop: 8 }}>
+      <View
+        style={{
+          backgroundColor: COLORS.primaryMuted,
+          borderRadius: 12,
+          padding: 14,
+          marginBottom: 16,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 8,
+        }}
+      >
+        <Text style={{ fontSize: 16 }}>✨</Text>
+        <Text
+          style={{
+            fontSize: 13,
+            fontFamily: 'Nunito_500Medium',
+            color: COLORS.primary,
+            fontStyle: 'italic',
+          }}
+        >
+          Finding products for you...
+        </Text>
+      </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+        {[0, 1, 2, 3].map((i) => (
+          <View
+            key={i}
+            style={{
+              width: '47%',
+              borderRadius: 20,
+              overflow: 'hidden',
+            }}
+          >
+            <SkeletonBox width="100%" height={160} borderRadius={0} />
+            <View
+              style={{
+                backgroundColor: COLORS.surface,
+                padding: 12,
+                gap: 8,
+              }}
+            >
+              <SkeletonBox width="80%" height={13} />
+              <SkeletonBox width="50%" height={11} />
+            </View>
+          </View>
+        ))}
+      </View>
+    </View>
   );
 }
 
@@ -256,7 +334,6 @@ export default function ProductsScreen() {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [refreshing, setRefreshing] = useState(false);
 
-  // AI search state
   const [aiSearching, setAiSearching] = useState(false);
   const [aiResults, setAiResults] = useState<Product[] | null>(null);
   const [aiSummary, setAiSummary] = useState('');
@@ -370,7 +447,13 @@ export default function ProductsScreen() {
   const showAiSkeletons = isSearchMode && aiSearching;
   const showError = !loading && !isSearchMode && !!error;
   const showAiError = isSearchMode && !aiSearching && !!aiError;
-  const showEmpty = !showSkeletons && !showAiSkeletons && !showError && !showAiError && displayProducts.length === 0 && (!isSearchMode || aiResults !== null);
+  const showEmpty =
+    !showSkeletons &&
+    !showAiSkeletons &&
+    !showError &&
+    !showAiError &&
+    displayProducts.length === 0 &&
+    (!isSearchMode || aiResults !== null);
   const showGrid = !showSkeletons && !showAiSkeletons && !showError && displayProducts.length > 0;
 
   const emptySearchText = `No products found for "${search}"`;
@@ -386,8 +469,23 @@ export default function ProductsScreen() {
         stickyHeaderIndices={[0]}
       >
         {/* Sticky header */}
-        <View style={{ backgroundColor: COLORS.background, paddingTop: insets.top + 16, paddingHorizontal: 20, paddingBottom: 12 }}>
-          <Text style={{ fontSize: 26, fontFamily: 'Nunito_800ExtraBold', color: COLORS.text, letterSpacing: -0.5, marginBottom: 14 }}>
+        <View
+          style={{
+            backgroundColor: COLORS.background,
+            paddingTop: insets.top + 20,
+            paddingHorizontal: 20,
+            paddingBottom: 12,
+          }}
+        >
+          <Text
+            style={{
+              fontSize: 26,
+              fontFamily: 'Nunito_800ExtraBold',
+              color: COLORS.text,
+              letterSpacing: -0.5,
+              marginBottom: 14,
+            }}
+          >
             Products
           </Text>
 
@@ -397,13 +495,14 @@ export default function ProductsScreen() {
               flexDirection: 'row',
               alignItems: 'center',
               backgroundColor: COLORS.surface,
-              borderRadius: 14,
+              borderRadius: 16,
               paddingHorizontal: 14,
-              height: 46,
+              height: 48,
               borderWidth: 1,
               borderColor: isSearchMode ? COLORS.primary : COLORS.border,
               marginBottom: 14,
               gap: 10,
+              boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
             }}
           >
             <Search size={18} color={isSearchMode ? COLORS.primary : COLORS.textTertiary} />
@@ -421,21 +520,33 @@ export default function ProductsScreen() {
                 color: COLORS.text,
               }}
             />
-            <View style={{
-              backgroundColor: isSearchMode ? COLORS.primary : COLORS.primaryMuted,
-              borderRadius: 6,
-              paddingHorizontal: 6,
-              paddingVertical: 2,
-            }}>
-              <Text style={{ fontSize: 11, fontFamily: 'Nunito_700Bold', color: isSearchMode ? '#fff' : COLORS.primary }}>
+            <View
+              style={{
+                backgroundColor: isSearchMode ? COLORS.primary : COLORS.primaryMuted,
+                borderRadius: 8,
+                paddingHorizontal: 8,
+                paddingVertical: 3,
+              }}
+            >
+              <Text
+                style={{
+                  fontSize: 11,
+                  fontFamily: 'Nunito_700Bold',
+                  color: isSearchMode ? '#fff' : COLORS.primary,
+                }}
+              >
                 ✨ AI
               </Text>
             </View>
           </View>
 
-          {/* Category chips — only when not in search mode */}
+          {/* Category chips */}
           {!isSearchMode && (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: 8 }}
+            >
               {CATEGORIES.map((cat) => (
                 <CategoryChip
                   key={cat}
@@ -451,35 +562,82 @@ export default function ProductsScreen() {
         {/* AI searching skeletons */}
         {showAiSkeletons && <SearchSkeletons />}
 
-        {/* Loading skeletons (initial load) */}
+        {/* Loading skeletons */}
         {showSkeletons && (
           <View style={{ paddingHorizontal: 20, flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
             {[0, 1, 2, 3, 4, 5].map((i) => (
-              <View key={i} style={{ width: '47%', backgroundColor: COLORS.surface, borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: COLORS.border }}>
-                <SkeletonBox width="100%" height={140} borderRadius={0} />
-                <View style={{ padding: 12, gap: 8 }}>
-                  <SkeletonBox width={60} height={16} borderRadius={6} />
-                  <SkeletonBox width="80%" height={14} />
-                  <SkeletonBox width="50%" height={12} />
+              <View
+                key={i}
+                style={{ width: '47%', borderRadius: 20, overflow: 'hidden' }}
+              >
+                <SkeletonBox
+                  width="100%"
+                  height={160}
+                  borderRadius={0}
+                />
+                <View
+                  style={{
+                    backgroundColor: COLORS.surface,
+                    padding: 12,
+                    gap: 8,
+                  }}
+                >
+                  <SkeletonBox width="80%" height={13} />
+                  <SkeletonBox width="50%" height={11} />
                 </View>
               </View>
             ))}
           </View>
         )}
 
-        {/* Error state (products load) */}
+        {/* Error state */}
         {showError && (
           <View style={{ padding: 40, alignItems: 'center' }}>
             <Text style={{ fontSize: 32, marginBottom: 12 }}>😕</Text>
-            <Text style={{ fontSize: 16, fontFamily: 'Nunito_700Bold', color: COLORS.text, marginBottom: 6 }}>
+            <Text
+              style={{
+                fontSize: 16,
+                fontFamily: 'Nunito_700Bold',
+                color: COLORS.text,
+                marginBottom: 6,
+              }}
+            >
               Couldn't load products
             </Text>
-            <Text style={{ fontSize: 14, fontFamily: 'Nunito_400Regular', color: COLORS.textSecondary, textAlign: 'center', marginBottom: 16 }}>
+            <Text
+              style={{
+                fontSize: 14,
+                fontFamily: 'Nunito_400Regular',
+                color: COLORS.textSecondary,
+                textAlign: 'center',
+                marginBottom: 16,
+              }}
+            >
               Check your connection and try again
             </Text>
-            <AnimatedPressable onPress={() => { console.log('[Products] Retry tapped'); fetchProducts(selectedCategory); }}>
-              <View style={{ backgroundColor: COLORS.primaryMuted, borderRadius: 10, paddingHorizontal: 20, paddingVertical: 10 }}>
-                <Text style={{ fontSize: 14, fontFamily: 'Nunito_600SemiBold', color: COLORS.primary }}>Try again</Text>
+            <AnimatedPressable
+              onPress={() => {
+                console.log('[Products] Retry tapped');
+                fetchProducts(selectedCategory);
+              }}
+            >
+              <View
+                style={{
+                  backgroundColor: COLORS.primaryMuted,
+                  borderRadius: 10,
+                  paddingHorizontal: 20,
+                  paddingVertical: 10,
+                }}
+              >
+                <Text
+                  style={{
+                    fontSize: 14,
+                    fontFamily: 'Nunito_600SemiBold',
+                    color: COLORS.primary,
+                  }}
+                >
+                  Try again
+                </Text>
               </View>
             </AnimatedPressable>
           </View>
@@ -489,15 +647,50 @@ export default function ProductsScreen() {
         {showAiError && (
           <View style={{ padding: 40, alignItems: 'center' }}>
             <Text style={{ fontSize: 32, marginBottom: 12 }}>✨</Text>
-            <Text style={{ fontSize: 16, fontFamily: 'Nunito_700Bold', color: COLORS.text, marginBottom: 6 }}>
+            <Text
+              style={{
+                fontSize: 16,
+                fontFamily: 'Nunito_700Bold',
+                color: COLORS.text,
+                marginBottom: 6,
+              }}
+            >
               Search unavailable
             </Text>
-            <Text style={{ fontSize: 14, fontFamily: 'Nunito_400Regular', color: COLORS.textSecondary, textAlign: 'center', marginBottom: 16 }}>
+            <Text
+              style={{
+                fontSize: 14,
+                fontFamily: 'Nunito_400Regular',
+                color: COLORS.textSecondary,
+                textAlign: 'center',
+                marginBottom: 16,
+              }}
+            >
               Try again in a moment
             </Text>
-            <AnimatedPressable onPress={() => { console.log('[Products] AI search retry tapped'); runAiSearch(search); }}>
-              <View style={{ backgroundColor: COLORS.primaryMuted, borderRadius: 10, paddingHorizontal: 20, paddingVertical: 10 }}>
-                <Text style={{ fontSize: 14, fontFamily: 'Nunito_600SemiBold', color: COLORS.primary }}>Try again</Text>
+            <AnimatedPressable
+              onPress={() => {
+                console.log('[Products] AI search retry tapped');
+                runAiSearch(search);
+              }}
+            >
+              <View
+                style={{
+                  backgroundColor: COLORS.primaryMuted,
+                  borderRadius: 10,
+                  paddingHorizontal: 20,
+                  paddingVertical: 10,
+                }}
+              >
+                <Text
+                  style={{
+                    fontSize: 14,
+                    fontFamily: 'Nunito_600SemiBold',
+                    color: COLORS.primary,
+                  }}
+                >
+                  Try again
+                </Text>
               </View>
             </AnimatedPressable>
           </View>
@@ -506,14 +699,40 @@ export default function ProductsScreen() {
         {/* Empty state */}
         {showEmpty && (
           <View style={{ padding: 40, alignItems: 'center' }}>
-            <View style={{ width: 72, height: 72, borderRadius: 22, backgroundColor: COLORS.primaryMuted, alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
+            <View
+              style={{
+                width: 72,
+                height: 72,
+                borderRadius: 22,
+                backgroundColor: COLORS.primaryMuted,
+                alignItems: 'center',
+                justifyContent: 'center',
+                marginBottom: 16,
+              }}
+            >
               <Text style={{ fontSize: 36 }}>🔍</Text>
             </View>
-            <Text style={{ fontSize: 17, fontFamily: 'Nunito_700Bold', color: COLORS.text, marginBottom: 8 }}>
+            <Text
+              style={{
+                fontSize: 17,
+                fontFamily: 'Nunito_700Bold',
+                color: COLORS.text,
+                marginBottom: 8,
+              }}
+            >
               {isSearchMode ? emptySearchText : 'No products found'}
             </Text>
-            <Text style={{ fontSize: 14, fontFamily: 'Nunito_400Regular', color: COLORS.textSecondary, textAlign: 'center' }}>
-              {isSearchMode ? 'Try different keywords or browse all products' : 'Try a different category'}
+            <Text
+              style={{
+                fontSize: 14,
+                fontFamily: 'Nunito_400Regular',
+                color: COLORS.textSecondary,
+                textAlign: 'center',
+              }}
+            >
+              {isSearchMode
+                ? 'Try different keywords or browse all products'
+                : 'Try a different category'}
             </Text>
           </View>
         )}
@@ -521,23 +740,27 @@ export default function ProductsScreen() {
         {/* AI summary card */}
         {isSearchMode && !aiSearching && aiSummary.length > 0 && aiResults && aiResults.length > 0 && (
           <View style={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: 4 }}>
-            <View style={{
-              backgroundColor: COLORS.primaryMuted,
-              borderRadius: 14,
-              padding: 14,
-              flexDirection: 'row',
-              alignItems: 'flex-start',
-              gap: 10,
-            }}>
+            <View
+              style={{
+                backgroundColor: COLORS.primaryMuted,
+                borderRadius: 16,
+                padding: 14,
+                flexDirection: 'row',
+                alignItems: 'flex-start',
+                gap: 10,
+              }}
+            >
               <Text style={{ fontSize: 18, lineHeight: 22 }}>✨</Text>
-              <Text style={{
-                flex: 1,
-                fontSize: 13,
-                fontFamily: 'Nunito_500Medium',
-                color: COLORS.primary,
-                fontStyle: 'italic',
-                lineHeight: 20,
-              }}>
+              <Text
+                style={{
+                  flex: 1,
+                  fontSize: 13,
+                  fontFamily: 'Nunito_500Medium',
+                  color: COLORS.primary,
+                  fontStyle: 'italic',
+                  lineHeight: 20,
+                }}
+              >
                 {aiSummary}
               </Text>
             </View>
