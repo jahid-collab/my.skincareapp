@@ -1,40 +1,34 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, useWindowDimensions } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { Tabs, useRouter, usePathname } from 'expo-router';
-import { BlurView } from 'expo-blur';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { IconSymbol } from '@/components/IconSymbol';
+import { Home, ShoppingBag, Heart } from 'lucide-react-native';
 import { COLORS } from '@/constants/Colors';
 
 const TABS = [
   {
     name: '(home)',
     route: '/(tabs)/(home)',
-    label: 'Routine',
-    ios_icon: 'sparkles',
-    android_icon: 'auto_awesome' as const,
+    label: 'Home',
+    Icon: Home,
   },
   {
     name: '(products)',
     route: '/(tabs)/(products)',
     label: 'Products',
-    ios_icon: 'bag',
-    android_icon: 'shopping_bag' as const,
+    Icon: ShoppingBag,
   },
   {
     name: '(journal)',
     route: '/(tabs)/(journal)',
     label: 'Journal',
-    ios_icon: 'heart.text.square',
-    android_icon: 'favorite' as const,
+    Icon: Heart,
   },
 ];
 
 function SkincareTabBar() {
   const router = useRouter();
   const pathname = usePathname();
-  const { width } = useWindowDimensions();
-  const tabBarWidth = Math.min(width - 48, 360);
 
   const activeIndex = TABS.findIndex((t) => {
     const seg = t.name.replace(/[()]/g, '');
@@ -50,10 +44,12 @@ function SkincareTabBar() {
         bottom: 0,
         left: 0,
         right: 0,
-        alignItems: 'center',
-        zIndex: 100,
+        backgroundColor: COLORS.surface,
+        borderTopWidth: 1,
+        borderTopColor: COLORS.border,
       }}
     >
+<<<<<<< HEAD
       <View
         style={{
           marginBottom: 16,
@@ -79,36 +75,45 @@ function SkincareTabBar() {
                   console.log(`[Tab] Navigating to ${tab.label}`);
                   router.push(tab.route as any);
                 }}
+=======
+      <View style={{ flexDirection: 'row', paddingVertical: 8 }}>
+        {TABS.map((tab, index) => {
+          const isActive = currentIndex === index;
+          const { Icon } = tab;
+          return (
+            <TouchableOpacity
+              key={tab.name}
+              onPress={() => {
+                console.log(`[Tab] Navigating to ${tab.label}`);
+                router.push(tab.route as any);
+              }}
+              style={{
+                flex: 1,
+                alignItems: 'center',
+                justifyContent: 'center',
+                paddingVertical: 6,
+                gap: 4,
+              }}
+              activeOpacity={0.7}
+            >
+              <Icon
+                size={22}
+                color={isActive ? COLORS.primary : COLORS.textTertiary}
+                strokeWidth={isActive ? 2.5 : 1.8}
+              />
+              <Text
+>>>>>>> origin/main
                 style={{
-                  flex: 1,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  paddingVertical: 9,
-                  borderRadius: 26,
-                  backgroundColor: isActive ? COLORS.primary : 'transparent',
-                  gap: 3,
+                  fontSize: 10,
+                  fontFamily: isActive ? 'Nunito_700Bold' : 'Nunito_500Medium',
+                  color: isActive ? COLORS.primary : COLORS.textTertiary,
                 }}
-                activeOpacity={0.8}
               >
-                <IconSymbol
-                  android_material_icon_name={tab.android_icon}
-                  ios_icon_name={tab.ios_icon}
-                  size={22}
-                  color={isActive ? '#fff' : COLORS.textTertiary}
-                />
-                <Text
-                  style={{
-                    fontSize: 10,
-                    fontFamily: isActive ? 'Nunito_700Bold' : 'Nunito_500Medium',
-                    color: isActive ? '#fff' : COLORS.textTertiary,
-                  }}
-                >
-                  {tab.label}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </BlurView>
+                {tab.label}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
       </View>
     </SafeAreaView>
   );
