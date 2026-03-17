@@ -60,6 +60,44 @@ describe("API Integration Tests", () => {
     await expectStatus(res, 404);
   });
 
+  // ===== PRODUCTS SEARCH TESTS =====
+  test("Search products with query", async () => {
+    const res = await api("/api/products/search", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        query: "moisturizer for dry skin",
+      }),
+    });
+    await expectStatus(res, 200);
+    const data = await res.json();
+    expect(data.products).toBeDefined();
+    expect(Array.isArray(data.products)).toBe(true);
+    expect(data.ai_summary).toBeDefined();
+    if (data.products.length > 0) {
+      expect(data.products[0]).toHaveProperty("relevance_reason");
+    }
+  });
+
+  test("Search products without required query field returns 400", async () => {
+    const res = await api("/api/products/search", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({}),
+    });
+    await expectStatus(res, 400);
+  });
+
+  test("Search products with empty query", async () => {
+    const res = await api("/api/products/search", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query: "" }),
+    });
+    // Empty query could return 400 or 200 with empty results
+    await expectStatus(res, 200, 400);
+  });
+
   // ===== ROUTINES TESTS =====
   test("Create a routine", async () => {
     const res = await authenticatedApi("/api/routines", authToken, {
@@ -131,6 +169,11 @@ describe("API Integration Tests", () => {
       authToken
     );
     await expectStatus(res, 404);
+  });
+
+  test("Get routine without auth returns 401", async () => {
+    const res = await api(`/api/routines/${routineId}`);
+    await expectStatus(res, 401);
   });
 
   test("Update a routine", async () => {
