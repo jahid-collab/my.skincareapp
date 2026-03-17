@@ -277,9 +277,10 @@ export default function RoutineScreen() {
   const fetchRoutines = useCallback(async () => {
     console.log('[Routine] Fetching routines');
     try {
-      const data = await authenticatedGet<Routine[]>('/api/routines');
-      console.log(`[Routine] Fetched ${data.length} routines`);
-      setRoutines(data);
+      const data = await authenticatedGet<{ routines: Routine[] } | Routine[]>('/api/routines');
+      const list = Array.isArray(data) ? data : (data as { routines: Routine[] }).routines ?? [];
+      console.log(`[Routine] Fetched ${list.length} routines`);
+      setRoutines(list);
       setError('');
     } catch (e: any) {
       console.error('[Routine] Failed to fetch routines:', e.message);
@@ -300,8 +301,8 @@ export default function RoutineScreen() {
     fetchRoutines();
   };
 
-  const morningRoutines = routines.filter((r) => r.time_of_day === 'morning' || r.time_of_day === 'both');
-  const eveningRoutines = routines.filter((r) => r.time_of_day === 'evening' || r.time_of_day === 'both');
+  const morningRoutines = (routines ?? []).filter((r) => r.time_of_day === 'morning' || r.time_of_day === 'both');
+  const eveningRoutines = (routines ?? []).filter((r) => r.time_of_day === 'evening' || r.time_of_day === 'both');
   const morningDone = morningRoutines.length > 0 ? 0 : 0;
   const eveningDone = eveningRoutines.length > 0 ? 0 : 0;
 
