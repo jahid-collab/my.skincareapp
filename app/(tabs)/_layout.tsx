@@ -2,7 +2,11 @@ import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Tabs, useRouter, usePathname } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+<<<<<<< HEAD
 import { Home, ShoppingBag, Heart } from 'lucide-react-native';
+=======
+import { Home, ShoppingBag, Heart, User } from 'lucide-react-native';
+>>>>>>> origin/main
 import { COLORS } from '@/constants/Colors';
 
 const TABS = [

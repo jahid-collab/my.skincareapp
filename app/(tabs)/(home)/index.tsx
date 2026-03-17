@@ -98,9 +98,12 @@ function RoutineStepRow({
   const timeLabel = STEP_TIMES[index % STEP_TIMES.length];
   const productName = step.product?.name ?? 'Skincare Step';
   const brandName = step.product?.brand ?? '';
+<<<<<<< HEAD
   const timeParts = timeLabel.split(' ');
   const timeHour = timeParts[0];
   const timePeriod = timeParts[1];
+=======
+>>>>>>> origin/main
 
   const handlePress = () => {
     console.log(`[Routine] Tapped step: ${productName} (step ${index + 1})`);
@@ -129,7 +132,11 @@ function RoutineStepRow({
                 lineHeight: 14,
               }}
             >
+<<<<<<< HEAD
               {timeHour}
+=======
+              {timeLabel.split(' ')[0]}
+>>>>>>> origin/main
             </Text>
             <Text
               style={{
@@ -138,7 +145,11 @@ function RoutineStepRow({
                 color: COLORS.textTertiary,
               }}
             >
+<<<<<<< HEAD
               {timePeriod}
+=======
+              {timeLabel.split(' ')[1]}
+>>>>>>> origin/main
             </Text>
           </View>
 
@@ -280,8 +291,11 @@ export default function RoutineScreen() {
   });
 
   const displaySteps = allSteps.length > 0 ? allSteps : PLACEHOLDER_STEPS.map((s) => ({ step: s, routineId: '' }));
+<<<<<<< HEAD
 
   const sectionTitle = activeFilter === 'All' ? 'My Routine' : `${activeFilter} Routine`;
+=======
+>>>>>>> origin/main
 
   return (
     <View style={{ flex: 1, backgroundColor: COLORS.background }}>
@@ -431,7 +445,10 @@ export default function RoutineScreen() {
                   alignItems: 'center',
                   borderWidth: 1,
                   borderColor: COLORS.border,
+<<<<<<< HEAD
                   // @ts-expect-error boxShadow is valid in RN new arch
+=======
+>>>>>>> origin/main
                   boxShadow: '0 2px 12px rgba(0,0,0,0.06)',
                 }}
               >
@@ -526,7 +543,11 @@ export default function RoutineScreen() {
               letterSpacing: -0.2,
             }}
           >
+<<<<<<< HEAD
             {sectionTitle}
+=======
+            {activeFilter === 'All' ? 'My Routine' : `${activeFilter} Routine`}
+>>>>>>> origin/main
           </Text>
           <AnimatedPressable
             onPress={() => {
@@ -660,7 +681,10 @@ export default function RoutineScreen() {
                   alignItems: 'center',
                   borderWidth: 1,
                   borderColor: COLORS.border,
+<<<<<<< HEAD
                   // @ts-expect-error boxShadow is valid in RN new arch
+=======
+>>>>>>> origin/main
                   boxShadow: '0 2px 12px rgba(0,0,0,0.06)',
                 }}
               >
@@ -715,7 +739,10 @@ export default function RoutineScreen() {
                       flexDirection: 'row',
                       alignItems: 'center',
                       gap: 8,
+<<<<<<< HEAD
                       // @ts-expect-error boxShadow is valid in RN new arch
+=======
+>>>>>>> origin/main
                       boxShadow: '0 4px 16px rgba(232,133,106,0.3)',
                     }}
                   >
@@ -785,7 +812,10 @@ export default function RoutineScreen() {
               backgroundColor: COLORS.primary,
               alignItems: 'center',
               justifyContent: 'center',
+<<<<<<< HEAD
               // @ts-expect-error boxShadow is valid in RN new arch
+=======
+>>>>>>> origin/main
               boxShadow: '0 4px 20px rgba(232,133,106,0.4)',
             }}
           >

@@ -158,7 +158,10 @@ function ProductCard({
             borderRadius: 20,
             overflow: 'hidden',
             flex: 1,
+<<<<<<< HEAD
             // @ts-expect-error boxShadow is valid in RN new arch
+=======
+>>>>>>> origin/main
             boxShadow: '0 2px 12px rgba(0,0,0,0.06)',
           }}
         >
@@ -503,7 +506,10 @@ export default function ProductsScreen() {
               borderColor: isSearchMode ? COLORS.primary : COLORS.border,
               marginBottom: 14,
               gap: 10,
+<<<<<<< HEAD
               // @ts-expect-error boxShadow is valid in RN new arch
+=======
+>>>>>>> origin/main
               boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
             }}
           >
@@ -572,7 +578,15 @@ export default function ProductsScreen() {
                 key={i}
                 style={{ width: '47%', borderRadius: 20, overflow: 'hidden' }}
               >
+<<<<<<< HEAD
                 <SkeletonBox width="100%" height={160} borderRadius={0} />
+=======
+                <SkeletonBox
+                  width="100%"
+                  height={160}
+                  borderRadius={0}
+                />
+>>>>>>> origin/main
                 <View
                   style={{
                     backgroundColor: COLORS.surface,

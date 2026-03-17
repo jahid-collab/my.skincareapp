@@ -481,7 +481,10 @@ export default function JournalScreen() {
               marginBottom: 24,
               borderWidth: 1,
               borderColor: COLORS.border,
+<<<<<<< HEAD
               // @ts-expect-error boxShadow is valid in RN new arch
+=======
+>>>>>>> origin/main
               boxShadow: '0 2px 12px rgba(0,0,0,0.06)',
             }}
           >
@@ -661,7 +664,10 @@ export default function JournalScreen() {
                   height: 50,
                   alignItems: 'center',
                   justifyContent: 'center',
+<<<<<<< HEAD
                   // @ts-expect-error boxShadow is valid in RN new arch
+=======
+>>>>>>> origin/main
                   boxShadow: selectedCondition ? '0 4px 16px rgba(232,133,106,0.3)' : undefined,
                 }}
               >

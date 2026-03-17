@@ -182,14 +182,24 @@ export default function AuthScreen() {
                 lineHeight: 22,
               }}
             >
+<<<<<<< HEAD
               {subtitleText}
+=======
+              {mode === "signin"
+                ? "Welcome back — your skin missed you"
+                : "Let's build your perfect glow routine"}
+>>>>>>> origin/main
             </Text>
           </Animated.View>
 
           <Animated.View
             style={{ opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}
           >
+<<<<<<< HEAD
             {/* Apple */}
+=======
+            {/* Social Buttons */}
+>>>>>>> origin/main
             <AnimatedPressable
               onPress={handleApple}
               disabled={loading}
@@ -225,7 +235,10 @@ export default function AuthScreen() {
                 marginBottom: 28,
                 borderWidth: 1.5,
                 borderColor: COLORS.border,
+<<<<<<< HEAD
                 // @ts-expect-error boxShadow is valid in RN new arch
+=======
+>>>>>>> origin/main
                 boxShadow: "0 2px 8px rgba(0,0,0,0.05)",
               }}
             >
@@ -319,7 +332,10 @@ export default function AuthScreen() {
               />
             </View>
 
+<<<<<<< HEAD
             {/* Password */}
+=======
+>>>>>>> origin/main
             <View style={{ marginBottom: 28 }}>
               <Text
                 style={{
@@ -398,7 +414,10 @@ export default function AuthScreen() {
                 alignItems: "center",
                 justifyContent: "center",
                 marginBottom: 20,
+<<<<<<< HEAD
                 // @ts-expect-error boxShadow is valid in RN new arch
+=======
+>>>>>>> origin/main
                 boxShadow: "0 4px 20px rgba(232,133,106,0.35)",
               }}
             >
