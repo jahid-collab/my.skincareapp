@@ -1,0 +1,16 @@
+export const COLORS = {
+  primary: '#E8748A',
+  primaryMuted: '#FCE8EC',
+  accent: '#F4A261',
+  background: '#FDF8F5',
+  surface: '#FFFFFF',
+  surfaceSecondary: '#FDF0EC',
+  text: '#1A1218',
+  textSecondary: '#8B6B75',
+  textTertiary: '#C4A0AC',
+  border: 'rgba(232, 116, 138, 0.12)',
+  borderStrong: 'rgba(232, 116, 138, 0.25)',
+  danger: '#E53E3E',
+  success: '#38A169',
+  divider: 'rgba(232, 116, 138, 0.06)',
+};
