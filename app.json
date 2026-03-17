@@ -40,7 +40,8 @@
       "typedRoutes": true
     },
     "extra": {
-      "router": {}
+      "router": {},
+      "backendUrl": "https://uhqwkrf7m6yfh4t2xr9t4gsgc7gy7yjy.app.specular.dev"
     }
   }
 }

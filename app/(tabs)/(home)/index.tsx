@@ -438,7 +438,7 @@ export default function RoutineScreen() {
         {!loading && error ? (
           <View
             style={{
-              backgroundColor: COLORS.surface,
+              backgroundColor: "#ffa2a2",
               borderRadius: 20,
               padding: 32,
               alignItems: 'center',

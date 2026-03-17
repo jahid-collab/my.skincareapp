@@ -6,7 +6,6 @@ import {
   Animated,
   TextInput,
   TouchableOpacity,
-  FlatList,
   ImageSourcePropType,
   RefreshControl,
 } from 'react-native';
@@ -15,17 +14,26 @@ import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS } from '@/constants/Colors';
 import { AnimatedPressable } from '@/components/AnimatedPressable';
-import { apiGet } from '@/utils/api';
 import { Search } from 'lucide-react-native';
+import { BACKEND_URL } from '@/utils/api';
+
+const BASE_URL = BACKEND_URL || 'https://uhqwkrf7m6yfh4t2xr9t4gsgc7gy7yjy.app.specular.dev';
 
 interface Product {
   id: string;
   name: string;
   brand: string;
   category: string;
+  price?: number | string;
   skin_type?: string;
   image_url?: string;
   description?: string;
+  relevance_reason?: string;
+}
+
+interface SearchResult {
+  products: Product[];
+  ai_summary: string;
 }
 
 const CATEGORIES = ['All', 'Cleanser', 'Toner', 'Serum', 'Moisturizer', 'Sunscreen', 'Eye Cream', 'Mask', 'Exfoliant'];
@@ -39,15 +47,43 @@ function resolveImageSource(source: string | number | ImageSourcePropType | unde
 function SkeletonBox({ width, height, borderRadius = 8 }: { width: number | string; height: number; borderRadius?: number }) {
   const opacity = useRef(new Animated.Value(0.3)).current;
   useEffect(() => {
-    Animated.loop(
+    const anim = Animated.loop(
       Animated.sequence([
         Animated.timing(opacity, { toValue: 0.7, duration: 800, useNativeDriver: true }),
         Animated.timing(opacity, { toValue: 0.3, duration: 800, useNativeDriver: true }),
       ])
-    ).start();
-  }, []);
+    );
+    anim.start();
+    return () => anim.stop();
+  }, [opacity]);
   return (
     <Animated.View style={{ width, height, borderRadius, backgroundColor: COLORS.primaryMuted, opacity }} />
+  );
+}
+
+function SearchSkeletons() {
+  return (
+    <View style={{ paddingHorizontal: 20, paddingTop: 8 }}>
+      <View style={{ backgroundColor: COLORS.primaryMuted, borderRadius: 12, padding: 14, marginBottom: 16, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <Text style={{ fontSize: 16 }}>✨</Text>
+        <Text style={{ fontSize: 13, fontFamily: 'Nunito_500Medium', color: COLORS.primary, fontStyle: 'italic' }}>
+          Finding products for you...
+        </Text>
+      </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+        {[0, 1, 2, 3].map((i) => (
+          <View key={i} style={{ width: '47%', backgroundColor: COLORS.surface, borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: COLORS.border }}>
+            <SkeletonBox width="100%" height={140} borderRadius={0} />
+            <View style={{ padding: 12, gap: 8 }}>
+              <SkeletonBox width={60} height={16} borderRadius={6} />
+              <SkeletonBox width="80%" height={14} />
+              <SkeletonBox width="50%" height={12} />
+              <SkeletonBox width="90%" height={11} />
+            </View>
+          </View>
+        ))}
+      </View>
+    </View>
   );
 }
 
@@ -59,7 +95,7 @@ function AnimatedListItem({ index, children }: { index: number; children: React.
       Animated.timing(opacity, { toValue: 1, duration: 350, delay: index * 50, useNativeDriver: true }),
       Animated.timing(translateY, { toValue: 0, duration: 350, delay: index * 50, useNativeDriver: true }),
     ]).start();
-  }, []);
+  }, [index, opacity, translateY]);
   return (
     <Animated.View style={{ opacity, transform: [{ translateY }] }}>
       {children}
@@ -67,10 +103,55 @@ function AnimatedListItem({ index, children }: { index: number; children: React.
   );
 }
 
-function ProductCard({ product, index }: { product: Product; index: number }) {
+function CategoryChip({ cat, isActive, onPress }: { cat: string; isActive: boolean; onPress: () => void }) {
+  const bgAnim = useRef(new Animated.Value(isActive ? 1 : 0)).current;
+  const prevActive = useRef(isActive);
+
+  useEffect(() => {
+    if (prevActive.current !== isActive) {
+      prevActive.current = isActive;
+      Animated.timing(bgAnim, {
+        toValue: isActive ? 1 : 0,
+        duration: 200,
+        useNativeDriver: false,
+      }).start();
+    }
+  }, [isActive, bgAnim]);
+
+  const backgroundColor = bgAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [COLORS.surface, COLORS.primary],
+  });
+  const borderColor = bgAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [COLORS.border, COLORS.primary],
+  });
+  const textColor = isActive ? '#fff' : COLORS.textSecondary;
+
+  return (
+    <TouchableOpacity onPress={onPress} activeOpacity={0.8}>
+      <Animated.View style={{
+        backgroundColor,
+        borderRadius: 20,
+        paddingHorizontal: 16,
+        paddingVertical: 8,
+        borderWidth: 1,
+        borderColor,
+      }}>
+        <Text style={{ fontSize: 13, fontFamily: 'Nunito_600SemiBold', color: textColor }}>
+          {cat}
+        </Text>
+      </Animated.View>
+    </TouchableOpacity>
+  );
+}
+
+function ProductCard({ product, index, isAiResult }: { product: Product; index: number; isAiResult: boolean }) {
   const router = useRouter();
-  const categoryColor = COLORS.primaryMuted;
-  const categoryText = COLORS.primary;
+
+  const rawPrice = product.price;
+  const priceNum = rawPrice !== undefined && rawPrice !== null && rawPrice !== '' ? Number(rawPrice) : null;
+  const priceDisplay = priceNum !== null && !isNaN(priceNum) ? `$${priceNum.toFixed(2)}` : null;
 
   const handlePress = () => {
     console.log(`[Products] Opening product: ${product.name} (${product.id})`);
@@ -87,42 +168,50 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
             overflow: 'hidden',
             borderWidth: 1,
             borderColor: COLORS.border,
-            boxShadow: '0 2px 8px rgba(232,116,138,0.07)',
             flex: 1,
+            shadowColor: COLORS.primary,
+            shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: 0.07,
+            shadowRadius: 8,
+            elevation: 2,
           }}
         >
-          {/* Image */}
-          <View
-            style={{
-              height: 140,
-              backgroundColor: COLORS.surfaceSecondary,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
+          {/* Image — taller at 168px */}
+          <View style={{ height: 168, backgroundColor: COLORS.surfaceSecondary, alignItems: 'center', justifyContent: 'center' }}>
             {product.image_url ? (
               <Image
                 source={resolveImageSource(product.image_url)}
-                style={{ width: '100%', height: 140 }}
+                style={{ width: '100%', height: 168 }}
                 contentFit="cover"
               />
             ) : (
-              <Text style={{ fontSize: 48 }}>🧴</Text>
+              <Text style={{ fontSize: 52 }}>🧴</Text>
+            )}
+            {isAiResult && (
+              <View style={{
+                position: 'absolute',
+                top: 8,
+                right: 8,
+                backgroundColor: COLORS.primary,
+                borderRadius: 8,
+                paddingHorizontal: 6,
+                paddingVertical: 3,
+              }}>
+                <Text style={{ fontSize: 10, color: '#fff', fontFamily: 'Nunito_700Bold' }}>✨</Text>
+              </View>
             )}
           </View>
 
           {/* Info */}
           <View style={{ padding: 12, gap: 4 }}>
-            <View
-              style={{
-                backgroundColor: categoryColor,
-                borderRadius: 6,
-                paddingHorizontal: 8,
-                paddingVertical: 2,
-                alignSelf: 'flex-start',
-              }}
-            >
-              <Text style={{ fontSize: 10, fontFamily: 'Nunito_600SemiBold', color: categoryText }}>
+            <View style={{
+              backgroundColor: COLORS.primaryMuted,
+              borderRadius: 6,
+              paddingHorizontal: 8,
+              paddingVertical: 2,
+              alignSelf: 'flex-start',
+            }}>
+              <Text style={{ fontSize: 10, fontFamily: 'Nunito_600SemiBold', color: COLORS.primary }}>
                 {product.category ?? 'Skincare'}
               </Text>
             </View>
@@ -138,6 +227,19 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
             >
               {product.brand}
             </Text>
+            {isAiResult && product.relevance_reason ? (
+              <Text
+                style={{ fontSize: 11, fontFamily: 'Nunito_400Regular', color: COLORS.textSecondary, lineHeight: 15, marginTop: 2 }}
+                numberOfLines={2}
+              >
+                {product.relevance_reason}
+              </Text>
+            ) : null}
+            {priceDisplay !== null && (
+              <Text style={{ fontSize: 13, fontFamily: 'Nunito_700Bold', color: COLORS.primary, marginTop: 4 }}>
+                {priceDisplay}
+              </Text>
+            )}
           </View>
         </View>
       </AnimatedPressable>
@@ -154,11 +256,28 @@ export default function ProductsScreen() {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [refreshing, setRefreshing] = useState(false);
 
-  const fetchProducts = useCallback(async () => {
-    console.log(`[Products] Fetching products, category: ${selectedCategory}`);
+  // AI search state
+  const [aiSearching, setAiSearching] = useState(false);
+  const [aiResults, setAiResults] = useState<Product[] | null>(null);
+  const [aiSummary, setAiSummary] = useState('');
+  const [aiError, setAiError] = useState('');
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const fetchProducts = useCallback(async (category: string) => {
+    console.log(`[Products] Fetching products, category: ${category}`);
     try {
-      const params = selectedCategory !== 'All' ? `?category=${encodeURIComponent(selectedCategory)}` : '';
-      const data = await apiGet<Product[]>(`/api/products${params}`);
+      const params = category !== 'All' ? `?category=${encodeURIComponent(category)}` : '';
+      const url = `${BASE_URL}/api/products${params}`;
+      console.log(`[Products] GET ${url}`);
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json' },
+      });
+      if (!response.ok) {
+        const text = await response.text();
+        throw new Error(`${response.status}: ${text}`);
+      }
+      const data: Product[] = await response.json();
       console.log(`[Products] Fetched ${data.length} products`);
       setProducts(data);
       setError('');
@@ -169,36 +288,92 @@ export default function ProductsScreen() {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [selectedCategory]);
+  }, []);
 
   useEffect(() => {
     setLoading(true);
-    fetchProducts();
-  }, [fetchProducts]);
+    fetchProducts(selectedCategory);
+  }, [fetchProducts, selectedCategory]);
+
+  const runAiSearch = useCallback(async (query: string) => {
+    if (!query.trim()) {
+      setAiResults(null);
+      setAiSummary('');
+      setAiError('');
+      return;
+    }
+    console.log(`[Products] AI search: "${query}"`);
+    setAiSearching(true);
+    setAiResults(null);
+    setAiSummary('');
+    setAiError('');
+    try {
+      const url = `${BASE_URL}/api/products/search`;
+      console.log(`[Products] POST ${url} body: ${JSON.stringify({ query })}`);
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query }),
+      });
+      if (!response.ok) {
+        const text = await response.text();
+        throw new Error(`${response.status}: ${text}`);
+      }
+      const data: SearchResult = await response.json();
+      console.log(`[Products] AI search returned ${data.products?.length ?? 0} results`);
+      setAiResults(data.products ?? []);
+      setAiSummary(data.ai_summary ?? '');
+    } catch (e: any) {
+      console.error('[Products] AI search failed:', e.message);
+      setAiError(e.message);
+    } finally {
+      setAiSearching(false);
+    }
+  }, []);
+
+  const handleSearch = (text: string) => {
+    console.log(`[Products] Search input changed: "${text}"`);
+    setSearch(text);
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    if (!text.trim()) {
+      setAiResults(null);
+      setAiSummary('');
+      setAiError('');
+      setAiSearching(false);
+      return;
+    }
+    debounceRef.current = setTimeout(() => {
+      runAiSearch(text);
+    }, 600);
+  };
+
+  const handleSearchSubmit = () => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    console.log(`[Products] Search submitted: "${search}"`);
+    runAiSearch(search);
+  };
 
   const onRefresh = () => {
     console.log('[Products] Refreshing products');
     setRefreshing(true);
-    fetchProducts();
+    fetchProducts(selectedCategory);
   };
-
-  const filtered = products.filter((p) => {
-    const q = search.toLowerCase();
-    return (
-      String(p.name).toLowerCase().includes(q) ||
-      String(p.brand).toLowerCase().includes(q)
-    );
-  });
 
   const handleCategorySelect = (cat: string) => {
     console.log(`[Products] Selecting category: ${cat}`);
     setSelectedCategory(cat);
   };
 
-  const handleSearch = (text: string) => {
-    console.log(`[Products] Searching: ${text}`);
-    setSearch(text);
-  };
+  const isSearchMode = search.trim().length > 0;
+  const displayProducts = isSearchMode ? (aiResults ?? []) : products;
+  const showSkeletons = loading && !isSearchMode;
+  const showAiSkeletons = isSearchMode && aiSearching;
+  const showError = !loading && !isSearchMode && !!error;
+  const showAiError = isSearchMode && !aiSearching && !!aiError;
+  const showEmpty = !showSkeletons && !showAiSkeletons && !showError && !showAiError && displayProducts.length === 0 && (!isSearchMode || aiResults !== null);
+  const showGrid = !showSkeletons && !showAiSkeletons && !showError && displayProducts.length > 0;
+
+  const emptySearchText = `No products found for "${search}"`;
 
   return (
     <View style={{ flex: 1, backgroundColor: COLORS.background }}>
@@ -226,16 +401,18 @@ export default function ProductsScreen() {
               paddingHorizontal: 14,
               height: 46,
               borderWidth: 1,
-              borderColor: COLORS.border,
+              borderColor: isSearchMode ? COLORS.primary : COLORS.border,
               marginBottom: 14,
               gap: 10,
             }}
           >
-            <Search size={18} color={COLORS.textTertiary} />
+            <Search size={18} color={isSearchMode ? COLORS.primary : COLORS.textTertiary} />
             <TextInput
               value={search}
               onChangeText={handleSearch}
-              placeholder="Search products..."
+              onSubmitEditing={handleSearchSubmit}
+              returnKeyType="search"
+              placeholder="Ask anything... e.g. 'good for dry skin'"
               placeholderTextColor={COLORS.textTertiary}
               style={{
                 flex: 1,
@@ -244,43 +421,38 @@ export default function ProductsScreen() {
                 color: COLORS.text,
               }}
             />
+            <View style={{
+              backgroundColor: isSearchMode ? COLORS.primary : COLORS.primaryMuted,
+              borderRadius: 6,
+              paddingHorizontal: 6,
+              paddingVertical: 2,
+            }}>
+              <Text style={{ fontSize: 11, fontFamily: 'Nunito_700Bold', color: isSearchMode ? '#fff' : COLORS.primary }}>
+                ✨ AI
+              </Text>
+            </View>
           </View>
 
-          {/* Category chips */}
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-            {CATEGORIES.map((cat) => {
-              const isActive = selectedCategory === cat;
-              return (
-                <TouchableOpacity
+          {/* Category chips — only when not in search mode */}
+          {!isSearchMode && (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+              {CATEGORIES.map((cat) => (
+                <CategoryChip
                   key={cat}
+                  cat={cat}
+                  isActive={selectedCategory === cat}
                   onPress={() => handleCategorySelect(cat)}
-                  style={{
-                    backgroundColor: isActive ? COLORS.primary : COLORS.surface,
-                    borderRadius: 20,
-                    paddingHorizontal: 16,
-                    paddingVertical: 8,
-                    borderWidth: 1,
-                    borderColor: isActive ? COLORS.primary : COLORS.border,
-                  }}
-                  activeOpacity={0.8}
-                >
-                  <Text
-                    style={{
-                      fontSize: 13,
-                      fontFamily: 'Nunito_600SemiBold',
-                      color: isActive ? '#fff' : COLORS.textSecondary,
-                    }}
-                  >
-                    {cat}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
+                />
+              ))}
+            </ScrollView>
+          )}
         </View>
 
-        {/* Loading skeletons */}
-        {loading && (
+        {/* AI searching skeletons */}
+        {showAiSkeletons && <SearchSkeletons />}
+
+        {/* Loading skeletons (initial load) */}
+        {showSkeletons && (
           <View style={{ paddingHorizontal: 20, flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
             {[0, 1, 2, 3, 4, 5].map((i) => (
               <View key={i} style={{ width: '47%', backgroundColor: COLORS.surface, borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: COLORS.border }}>
@@ -295,8 +467,8 @@ export default function ProductsScreen() {
           </View>
         )}
 
-        {/* Error state */}
-        {!loading && error ? (
+        {/* Error state (products load) */}
+        {showError && (
           <View style={{ padding: 40, alignItems: 'center' }}>
             <Text style={{ fontSize: 32, marginBottom: 12 }}>😕</Text>
             <Text style={{ fontSize: 16, fontFamily: 'Nunito_700Bold', color: COLORS.text, marginBottom: 6 }}>
@@ -305,36 +477,80 @@ export default function ProductsScreen() {
             <Text style={{ fontSize: 14, fontFamily: 'Nunito_400Regular', color: COLORS.textSecondary, textAlign: 'center', marginBottom: 16 }}>
               Check your connection and try again
             </Text>
-            <AnimatedPressable onPress={fetchProducts}>
+            <AnimatedPressable onPress={() => { console.log('[Products] Retry tapped'); fetchProducts(selectedCategory); }}>
               <View style={{ backgroundColor: COLORS.primaryMuted, borderRadius: 10, paddingHorizontal: 20, paddingVertical: 10 }}>
                 <Text style={{ fontSize: 14, fontFamily: 'Nunito_600SemiBold', color: COLORS.primary }}>Try again</Text>
               </View>
             </AnimatedPressable>
           </View>
-        ) : null}
+        )}
+
+        {/* AI search error */}
+        {showAiError && (
+          <View style={{ padding: 40, alignItems: 'center' }}>
+            <Text style={{ fontSize: 32, marginBottom: 12 }}>✨</Text>
+            <Text style={{ fontSize: 16, fontFamily: 'Nunito_700Bold', color: COLORS.text, marginBottom: 6 }}>
+              Search unavailable
+            </Text>
+            <Text style={{ fontSize: 14, fontFamily: 'Nunito_400Regular', color: COLORS.textSecondary, textAlign: 'center', marginBottom: 16 }}>
+              Try again in a moment
+            </Text>
+            <AnimatedPressable onPress={() => { console.log('[Products] AI search retry tapped'); runAiSearch(search); }}>
+              <View style={{ backgroundColor: COLORS.primaryMuted, borderRadius: 10, paddingHorizontal: 20, paddingVertical: 10 }}>
+                <Text style={{ fontSize: 14, fontFamily: 'Nunito_600SemiBold', color: COLORS.primary }}>Try again</Text>
+              </View>
+            </AnimatedPressable>
+          </View>
+        )}
 
         {/* Empty state */}
-        {!loading && !error && filtered.length === 0 && (
+        {showEmpty && (
           <View style={{ padding: 40, alignItems: 'center' }}>
             <View style={{ width: 72, height: 72, borderRadius: 22, backgroundColor: COLORS.primaryMuted, alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
               <Text style={{ fontSize: 36 }}>🔍</Text>
             </View>
             <Text style={{ fontSize: 17, fontFamily: 'Nunito_700Bold', color: COLORS.text, marginBottom: 8 }}>
-              No products found
+              {isSearchMode ? emptySearchText : 'No products found'}
             </Text>
             <Text style={{ fontSize: 14, fontFamily: 'Nunito_400Regular', color: COLORS.textSecondary, textAlign: 'center' }}>
-              Try a different search or category
+              {isSearchMode ? 'Try different keywords or browse all products' : 'Try a different category'}
             </Text>
           </View>
         )}
 
+        {/* AI summary card */}
+        {isSearchMode && !aiSearching && aiSummary.length > 0 && aiResults && aiResults.length > 0 && (
+          <View style={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: 4 }}>
+            <View style={{
+              backgroundColor: COLORS.primaryMuted,
+              borderRadius: 14,
+              padding: 14,
+              flexDirection: 'row',
+              alignItems: 'flex-start',
+              gap: 10,
+            }}>
+              <Text style={{ fontSize: 18, lineHeight: 22 }}>✨</Text>
+              <Text style={{
+                flex: 1,
+                fontSize: 13,
+                fontFamily: 'Nunito_500Medium',
+                color: COLORS.primary,
+                fontStyle: 'italic',
+                lineHeight: 20,
+              }}>
+                {aiSummary}
+              </Text>
+            </View>
+          </View>
+        )}
+
         {/* Product grid */}
-        {!loading && !error && filtered.length > 0 && (
-          <View style={{ paddingHorizontal: 20, paddingTop: 4 }}>
+        {showGrid && (
+          <View style={{ paddingHorizontal: 20, paddingTop: 8 }}>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-              {filtered.map((product, index) => (
+              {displayProducts.map((product, index) => (
                 <View key={product.id} style={{ width: '47%' }}>
-                  <ProductCard product={product} index={index} />
+                  <ProductCard product={product} index={index} isAiResult={isSearchMode} />
                 </View>
               ))}
             </View>
