@@ -10,11 +10,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-<<<<<<< HEAD
-import { COLORS, PASTEL_COLORS, CARD_SHADOW } from '@/constants/Colors';
-=======
 import { COLORS, PASTEL_CARDS } from '@/constants/Colors';
->>>>>>> origin/main
 import { AnimatedPressable } from '@/components/AnimatedPressable';
 import { authenticatedGet, authenticatedPost, authenticatedPut } from '@/utils/api';
 import * as Haptics from 'expo-haptics';
@@ -53,7 +49,7 @@ function AnimatedListItem({ index, children }: { index: number; children: React.
       Animated.timing(opacity, { toValue: 1, duration: 350, delay: index * 70, useNativeDriver: true }),
       Animated.timing(translateY, { toValue: 0, duration: 350, delay: index * 70, useNativeDriver: true }),
     ]).start();
-  }, []);
+  }, [index, opacity, translateY]);
   return (
     <Animated.View style={{ opacity, transform: [{ translateY }] }}>{children}</Animated.View>
   );
@@ -76,7 +72,7 @@ function SkeletonBox({
         Animated.timing(opacity, { toValue: 0.3, duration: 800, useNativeDriver: true }),
       ])
     ).start();
-  }, []);
+  }, [opacity]);
   return (
     <Animated.View
       style={{ width, height, borderRadius, backgroundColor: COLORS.surfaceSecondary, opacity }}
@@ -239,10 +235,6 @@ export default function JournalScreen() {
 
   const streak = computeStreak(logs);
   const recentLogs = logs.filter((l) => !l.date?.startsWith(todayStr)).slice(0, 10);
-<<<<<<< HEAD
-  const todayDisplay = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-=======
->>>>>>> origin/main
 
   return (
     <View style={{ flex: 1, backgroundColor: COLORS.background }}>
@@ -283,21 +275,6 @@ export default function JournalScreen() {
           {streak > 0 && (
             <View
               style={{
-<<<<<<< HEAD
-                flexDirection: 'row',
-                alignItems: 'center',
-                backgroundColor: COLORS.accentYellow,
-                borderRadius: 20,
-                paddingHorizontal: 12,
-                paddingVertical: 6,
-                gap: 4,
-              }}
-            >
-              <Flame size={16} color={COLORS.warning} />
-              <Text style={{ fontSize: 14, fontFamily: 'Nunito_700Bold', color: COLORS.warning }}>
-                {streak}
-                <Text style={{ fontFamily: 'Nunito_500Medium' }}> day streak</Text>
-=======
                 position: 'absolute',
                 left: 20,
                 backgroundColor: COLORS.primaryMuted,
@@ -314,7 +291,6 @@ export default function JournalScreen() {
                 }}
               >
                 🔥 {streak}
->>>>>>> origin/main
               </Text>
             </View>
           )}
@@ -505,12 +481,8 @@ export default function JournalScreen() {
               marginBottom: 24,
               borderWidth: 1,
               borderColor: COLORS.border,
-<<<<<<< HEAD
               // @ts-expect-error boxShadow is valid in RN new arch
-              boxShadow: CARD_SHADOW,
-=======
               boxShadow: '0 2px 12px rgba(0,0,0,0.06)',
->>>>>>> origin/main
             }}
           >
             <View
@@ -602,19 +574,11 @@ export default function JournalScreen() {
                   borderRadius: 12,
                   padding: 12,
                   borderWidth: 1,
-<<<<<<< HEAD
-                  borderColor: morningDone ? COLORS.warning : 'transparent',
-=======
                   borderColor: morningDone ? '#D4A853' : 'transparent',
->>>>>>> origin/main
                 }}
                 activeOpacity={0.8}
               >
                 <Text style={{ fontSize: 18 }}>{morningDone ? '☀️' : '🌤️'}</Text>
-<<<<<<< HEAD
-                <Text style={{ fontSize: 13, fontFamily: 'Nunito_600SemiBold', color: morningDone ? COLORS.warning : COLORS.textSecondary }}>
-                  Morning done
-=======
                 <Text
                   style={{
                     fontSize: 13,
@@ -623,7 +587,6 @@ export default function JournalScreen() {
                   }}
                 >
                   Morning
->>>>>>> origin/main
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
@@ -698,12 +661,8 @@ export default function JournalScreen() {
                   height: 50,
                   alignItems: 'center',
                   justifyContent: 'center',
-<<<<<<< HEAD
                   // @ts-expect-error boxShadow is valid in RN new arch
-                  boxShadow: selectedCondition ? '0 4px 16px rgba(240,123,90,0.3)' : undefined,
-=======
                   boxShadow: selectedCondition ? '0 4px 16px rgba(232,133,106,0.3)' : undefined,
->>>>>>> origin/main
                 }}
               >
                 {saving ? (
@@ -766,11 +725,7 @@ export default function JournalScreen() {
                 const emoji = getConditionEmoji(log.condition);
                 const label = getConditionLabel(log.condition);
                 const dateLabel = formatDate(log.date);
-<<<<<<< HEAD
-                const pastelBg = PASTEL_COLORS[index % PASTEL_COLORS.length];
-=======
                 const cardBg = PASTEL_CARDS[index % PASTEL_CARDS.length];
->>>>>>> origin/main
                 return (
                   <AnimatedListItem key={log.id} index={index + 7}>
                     <View
@@ -781,8 +736,6 @@ export default function JournalScreen() {
                         flexDirection: 'row',
                         alignItems: 'center',
                         gap: 12,
-                        // @ts-expect-error boxShadow is valid in RN new arch
-                        boxShadow: CARD_SHADOW,
                       }}
                     >
                       <View
@@ -790,11 +743,7 @@ export default function JournalScreen() {
                           width: 44,
                           height: 44,
                           borderRadius: 14,
-<<<<<<< HEAD
-                          backgroundColor: pastelBg,
-=======
                           backgroundColor: 'rgba(255,255,255,0.65)',
->>>>>>> origin/main
                           alignItems: 'center',
                           justifyContent: 'center',
                         }}
@@ -831,15 +780,6 @@ export default function JournalScreen() {
                         </View>
                         <View style={{ flexDirection: 'row', gap: 6 }}>
                           {log.morning_completed && (
-<<<<<<< HEAD
-                            <View style={{ backgroundColor: COLORS.accentYellow, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2 }}>
-                              <Text style={{ fontSize: 10, fontFamily: 'Nunito_600SemiBold', color: COLORS.warning }}>☀️ AM</Text>
-                            </View>
-                          )}
-                          {log.evening_completed && (
-                            <View style={{ backgroundColor: COLORS.accentLavender, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2 }}>
-                              <Text style={{ fontSize: 10, fontFamily: 'Nunito_600SemiBold', color: '#9B72CF' }}>🌙 PM</Text>
-=======
                             <View
                               style={{
                                 backgroundColor: 'rgba(255,255,255,0.6)',
@@ -877,7 +817,6 @@ export default function JournalScreen() {
                               >
                                 🌙 PM
                               </Text>
->>>>>>> origin/main
                             </View>
                           )}
                           {log.notes ? (

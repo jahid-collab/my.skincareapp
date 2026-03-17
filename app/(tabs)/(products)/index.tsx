@@ -12,11 +12,7 @@ import {
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-<<<<<<< HEAD
-import { COLORS, CARD_SHADOW } from '@/constants/Colors';
-=======
 import { COLORS, PASTEL_CARDS } from '@/constants/Colors';
->>>>>>> origin/main
 import { AnimatedPressable } from '@/components/AnimatedPressable';
 import { Search, Heart } from 'lucide-react-native';
 import { BACKEND_URL } from '@/utils/api';
@@ -136,12 +132,8 @@ function ProductCard({
   isAiResult: boolean;
 }) {
   const router = useRouter();
-<<<<<<< HEAD
-  const [favorited, setFavorited] = useState(false);
-=======
   const [hearted, setHearted] = useState(false);
   const cardBg = PASTEL_CARDS[index % PASTEL_CARDS.length];
->>>>>>> origin/main
 
   const rawPrice = product.price;
   const priceNum =
@@ -153,15 +145,9 @@ function ProductCard({
     router.push(`/product/${product.id}`);
   };
 
-<<<<<<< HEAD
-  const handleFavorite = () => {
-    console.log(`[Products] Toggling favorite for: ${product.name}, new state: ${!favorited}`);
-    setFavorited(!favorited);
-=======
   const handleHeart = () => {
     console.log(`[Products] Heart toggled for: ${product.name}, now: ${!hearted}`);
     setHearted(!hearted);
->>>>>>> origin/main
   };
 
   return (
@@ -172,19 +158,7 @@ function ProductCard({
             borderRadius: 20,
             overflow: 'hidden',
             flex: 1,
-<<<<<<< HEAD
             // @ts-expect-error boxShadow is valid in RN new arch
-            boxShadow: CARD_SHADOW,
-          }}
-        >
-          {/* Image area */}
-          <View style={{ height: 160, backgroundColor: COLORS.surfaceSecondary, alignItems: 'center', justifyContent: 'center' }}>
-            {product.image_url ? (
-              <Image
-                source={resolveImageSource(product.image_url)}
-                style={{ width: '100%', height: 160 }}
-                contentFit="cover"
-=======
             boxShadow: '0 2px 12px rgba(0,0,0,0.06)',
           }}
         >
@@ -203,46 +177,10 @@ function ProductCard({
                 source={resolveImageSource(product.image_url)}
                 style={{ width: '80%', height: 130 }}
                 contentFit="contain"
->>>>>>> origin/main
               />
             ) : (
               <Text style={{ fontSize: 60 }}>🧴</Text>
             )}
-<<<<<<< HEAD
-            {/* Heart button */}
-            <TouchableOpacity
-              onPress={handleFavorite}
-              style={{
-                position: 'absolute',
-                top: 8,
-                right: 8,
-                width: 32,
-                height: 32,
-                borderRadius: 16,
-                backgroundColor: 'rgba(255,255,255,0.9)',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-              activeOpacity={0.8}
-            >
-              <Heart
-                size={16}
-                color={favorited ? COLORS.primary : COLORS.textTertiary}
-                fill={favorited ? COLORS.primary : 'transparent'}
-              />
-            </TouchableOpacity>
-            {isAiResult && (
-              <View style={{
-                position: 'absolute',
-                top: 8,
-                left: 8,
-                backgroundColor: COLORS.primary,
-                borderRadius: 8,
-                paddingHorizontal: 6,
-                paddingVertical: 3,
-              }}>
-                <Text style={{ fontSize: 10, color: '#fff', fontFamily: 'Nunito_700Bold' }}>✨ AI</Text>
-=======
 
             {/* Heart button */}
             <TouchableOpacity
@@ -282,26 +220,11 @@ function ProductCard({
                 <Text style={{ fontSize: 10, color: '#fff', fontFamily: 'Nunito_700Bold' }}>
                   ✨ AI
                 </Text>
->>>>>>> origin/main
               </View>
             )}
           </View>
 
           {/* Info */}
-<<<<<<< HEAD
-          <View style={{ padding: 12, gap: 4 }}>
-            <View style={{
-              backgroundColor: COLORS.primaryMuted,
-              borderRadius: 6,
-              paddingHorizontal: 8,
-              paddingVertical: 2,
-              alignSelf: 'flex-start',
-            }}>
-              <Text style={{ fontSize: 10, fontFamily: 'Nunito_700Bold', color: COLORS.primary, textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                {product.category ?? 'Skincare'}
-              </Text>
-            </View>
-=======
           <View
             style={{
               backgroundColor: COLORS.surface,
@@ -309,7 +232,6 @@ function ProductCard({
               gap: 3,
             }}
           >
->>>>>>> origin/main
             <Text
               style={{
                 fontSize: 13,
@@ -332,9 +254,6 @@ function ProductCard({
               {product.brand}
             </Text>
             {priceDisplay !== null && (
-<<<<<<< HEAD
-              <Text style={{ fontSize: 14, fontFamily: 'Nunito_700Bold', color: COLORS.primary, marginTop: 2 }}>
-=======
               <Text
                 style={{
                   fontSize: 13,
@@ -343,7 +262,6 @@ function ProductCard({
                   marginTop: 2,
                 }}
               >
->>>>>>> origin/main
                 {priceDisplay}
               </Text>
             )}
@@ -572,23 +490,12 @@ export default function ProductsScreen() {
             Products
           </Text>
 
-          {/* Search bar — pill shape */}
+          {/* Search bar */}
           <View
             style={{
               flexDirection: 'row',
               alignItems: 'center',
               backgroundColor: COLORS.surface,
-<<<<<<< HEAD
-              borderRadius: 24,
-              paddingHorizontal: 16,
-              height: 48,
-              borderWidth: 1.5,
-              borderColor: isSearchMode ? COLORS.primary : COLORS.border,
-              marginBottom: 14,
-              gap: 10,
-              // @ts-expect-error boxShadow is valid in RN new arch
-              boxShadow: CARD_SHADOW,
-=======
               borderRadius: 16,
               paddingHorizontal: 14,
               height: 48,
@@ -596,8 +503,8 @@ export default function ProductsScreen() {
               borderColor: isSearchMode ? COLORS.primary : COLORS.border,
               marginBottom: 14,
               gap: 10,
+              // @ts-expect-error boxShadow is valid in RN new arch
               boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
->>>>>>> origin/main
             }}
           >
             <Search size={18} color={isSearchMode ? COLORS.primary : COLORS.textTertiary} />
@@ -615,15 +522,6 @@ export default function ProductsScreen() {
                 color: COLORS.text,
               }}
             />
-<<<<<<< HEAD
-            <View style={{
-              backgroundColor: isSearchMode ? COLORS.primary : COLORS.primaryMuted,
-              borderRadius: 8,
-              paddingHorizontal: 7,
-              paddingVertical: 3,
-            }}>
-              <Text style={{ fontSize: 11, fontFamily: 'Nunito_700Bold', color: isSearchMode ? '#fff' : COLORS.primary }}>
-=======
             <View
               style={{
                 backgroundColor: isSearchMode ? COLORS.primary : COLORS.primaryMuted,
@@ -639,7 +537,6 @@ export default function ProductsScreen() {
                   color: isSearchMode ? '#fff' : COLORS.primary,
                 }}
               >
->>>>>>> origin/main
                 ✨ AI
               </Text>
             </View>
@@ -675,11 +572,7 @@ export default function ProductsScreen() {
                 key={i}
                 style={{ width: '47%', borderRadius: 20, overflow: 'hidden' }}
               >
-                <SkeletonBox
-                  width="100%"
-                  height={160}
-                  borderRadius={0}
-                />
+                <SkeletonBox width="100%" height={160} borderRadius={0} />
                 <View
                   style={{
                     backgroundColor: COLORS.surface,

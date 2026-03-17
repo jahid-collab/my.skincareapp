@@ -37,7 +37,7 @@ export default function AuthScreen() {
       Animated.timing(fadeAnim, { toValue: 1, duration: 500, useNativeDriver: true }),
       Animated.timing(slideAnim, { toValue: 0, duration: 500, useNativeDriver: true }),
     ]).start();
-  }, []);
+  }, [fadeAnim, slideAnim]);
 
   useEffect(() => {
     if (user) {
@@ -111,22 +111,16 @@ export default function AuthScreen() {
     setError("");
   };
 
-  const subtitleText = mode === "signin" ? "Welcome back, gorgeous ✨" : "Let's build your glow routine ✨";
   const buttonLabel = mode === "signin" ? "Sign in" : "Create account";
   const togglePrompt = mode === "signin" ? "New here? " : "Already have an account? ";
   const toggleLabel = mode === "signin" ? "Create account" : "Sign in";
+  const subtitleText =
+    mode === "signin"
+      ? "Welcome back — your skin missed you"
+      : "Let's build your perfect glow routine";
 
   return (
-<<<<<<< HEAD
-    <LinearGradient
-      colors={["#FEF0EC", "#FDEAF0", "#FDF8F6"]}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={{ flex: 1 }}
-    >
-=======
     <View style={{ flex: 1, backgroundColor: COLORS.background }}>
->>>>>>> origin/main
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={{ flex: 1 }}
@@ -141,11 +135,7 @@ export default function AuthScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-<<<<<<< HEAD
-          {/* Logo & heading */}
-=======
           {/* Hero section */}
->>>>>>> origin/main
           <Animated.View
             style={{
               opacity: fadeAnim,
@@ -154,10 +144,7 @@ export default function AuthScreen() {
               marginBottom: 44,
             }}
           >
-<<<<<<< HEAD
-=======
             {/* Logo circle */}
->>>>>>> origin/main
             <View
               style={{
                 width: 88,
@@ -166,15 +153,9 @@ export default function AuthScreen() {
                 backgroundColor: COLORS.primaryMuted,
                 alignItems: "center",
                 justifyContent: "center",
-<<<<<<< HEAD
-                marginBottom: 20,
-                // @ts-expect-error boxShadow is valid in RN new arch
-                boxShadow: "0 4px 20px rgba(240,123,90,0.18)",
-=======
                 marginBottom: 24,
                 borderWidth: 2,
                 borderColor: COLORS.primary,
->>>>>>> origin/main
               }}
             >
               <Text style={{ fontSize: 44 }}>🌸</Text>
@@ -201,38 +182,21 @@ export default function AuthScreen() {
                 lineHeight: 22,
               }}
             >
-<<<<<<< HEAD
               {subtitleText}
-            </Text>
-          </Animated.View>
-
-          <Animated.View style={{ opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}>
-            {/* Apple */}
-=======
-              {mode === "signin"
-                ? "Welcome back — your skin missed you"
-                : "Let's build your perfect glow routine"}
             </Text>
           </Animated.View>
 
           <Animated.View
             style={{ opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}
           >
-            {/* Social Buttons */}
->>>>>>> origin/main
+            {/* Apple */}
             <AnimatedPressable
               onPress={handleApple}
               disabled={loading}
               style={{
-<<<<<<< HEAD
-                backgroundColor: "#1A1A1A",
-                borderRadius: 14,
-                height: 52,
-=======
                 backgroundColor: "#1C1C1E",
                 borderRadius: 16,
                 height: 54,
->>>>>>> origin/main
                 alignItems: "center",
                 justifyContent: "center",
                 flexDirection: "row",
@@ -261,12 +225,8 @@ export default function AuthScreen() {
                 marginBottom: 28,
                 borderWidth: 1.5,
                 borderColor: COLORS.border,
-<<<<<<< HEAD
                 // @ts-expect-error boxShadow is valid in RN new arch
-                boxShadow: "0 2px 8px rgba(240,123,90,0.06)",
-=======
                 boxShadow: "0 2px 8px rgba(0,0,0,0.05)",
->>>>>>> origin/main
               }}
             >
               <Text style={{ fontSize: 18 }}>🌐</Text>
@@ -276,9 +236,6 @@ export default function AuthScreen() {
             </AnimatedPressable>
 
             {/* Divider */}
-<<<<<<< HEAD
-            <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 24, gap: 12 }}>
-=======
             <View
               style={{
                 flexDirection: "row",
@@ -287,7 +244,6 @@ export default function AuthScreen() {
                 gap: 12,
               }}
             >
->>>>>>> origin/main
               <View style={{ flex: 1, height: 1, backgroundColor: COLORS.border }} />
               <Text style={{ fontSize: 13, fontFamily: "Nunito_500Medium", color: COLORS.textTertiary }}>
                 or with email
@@ -298,9 +254,6 @@ export default function AuthScreen() {
             {/* Name field (signup only) */}
             {mode === "signup" && (
               <View style={{ marginBottom: 16 }}>
-<<<<<<< HEAD
-                <Text style={{ fontSize: 13, fontFamily: "Nunito_600SemiBold", color: COLORS.textSecondary, marginBottom: 6 }}>
-=======
                 <Text
                   style={{
                     fontSize: 13,
@@ -309,7 +262,6 @@ export default function AuthScreen() {
                     marginBottom: 8,
                   }}
                 >
->>>>>>> origin/main
                   Your name
                 </Text>
                 <TextInput
@@ -335,9 +287,6 @@ export default function AuthScreen() {
 
             {/* Email */}
             <View style={{ marginBottom: 16 }}>
-<<<<<<< HEAD
-              <Text style={{ fontSize: 13, fontFamily: "Nunito_600SemiBold", color: COLORS.textSecondary, marginBottom: 6 }}>
-=======
               <Text
                 style={{
                   fontSize: 13,
@@ -346,7 +295,6 @@ export default function AuthScreen() {
                   marginBottom: 8,
                 }}
               >
->>>>>>> origin/main
                 Email address
               </Text>
               <TextInput
@@ -371,11 +319,7 @@ export default function AuthScreen() {
               />
             </View>
 
-<<<<<<< HEAD
             {/* Password */}
-            <View style={{ marginBottom: 24 }}>
-              <Text style={{ fontSize: 13, fontFamily: "Nunito_600SemiBold", color: COLORS.textSecondary, marginBottom: 6 }}>
-=======
             <View style={{ marginBottom: 28 }}>
               <Text
                 style={{
@@ -385,7 +329,6 @@ export default function AuthScreen() {
                   marginBottom: 8,
                 }}
               >
->>>>>>> origin/main
                 Password
               </Text>
               <View style={{ position: "relative" }}>
@@ -412,8 +355,6 @@ export default function AuthScreen() {
                   onPress={() => {
                     console.log(`[Auth] Password visibility toggled: ${!showPassword}`);
                     setShowPassword(!showPassword);
-<<<<<<< HEAD
-=======
                   }}
                   style={{
                     position: "absolute",
@@ -421,9 +362,7 @@ export default function AuthScreen() {
                     top: 0,
                     bottom: 0,
                     justifyContent: "center",
->>>>>>> origin/main
                   }}
-                  style={{ position: "absolute", right: 14, top: 0, bottom: 0, justifyContent: "center" }}
                 >
                   <Text style={{ fontSize: 18 }}>{showPassword ? "🙈" : "👁️"}</Text>
                 </TouchableOpacity>
@@ -459,12 +398,8 @@ export default function AuthScreen() {
                 alignItems: "center",
                 justifyContent: "center",
                 marginBottom: 20,
-<<<<<<< HEAD
                 // @ts-expect-error boxShadow is valid in RN new arch
-                boxShadow: "0 4px 16px rgba(240,123,90,0.35)",
-=======
                 boxShadow: "0 4px 20px rgba(232,133,106,0.35)",
->>>>>>> origin/main
               }}
             >
               {loading ? (

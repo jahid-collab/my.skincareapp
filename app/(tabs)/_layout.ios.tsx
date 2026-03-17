@@ -49,33 +49,6 @@ function SkincareTabBar() {
         borderTopColor: COLORS.border,
       }}
     >
-<<<<<<< HEAD
-      <View
-        style={{
-          marginBottom: 16,
-          borderRadius: 32,
-          overflow: 'hidden',
-          width: tabBarWidth,
-          boxShadow: '0 4px 24px rgba(240,123,90,0.16)',
-          borderWidth: 1.5,
-          borderColor: 'rgba(255,255,255,0.9)',
-        }}
-      >
-        <BlurView
-          intensity={75}
-          tint="light"
-          style={{ flexDirection: 'row', paddingHorizontal: 6, paddingVertical: 6 }}
-        >
-          {TABS.map((tab, index) => {
-            const isActive = currentIndex === index;
-            return (
-              <TouchableOpacity
-                key={tab.name}
-                onPress={() => {
-                  console.log(`[Tab] Navigating to ${tab.label}`);
-                  router.push(tab.route as any);
-                }}
-=======
       <View style={{ flexDirection: 'row', paddingVertical: 8 }}>
         {TABS.map((tab, index) => {
           const isActive = currentIndex === index;
@@ -102,7 +75,6 @@ function SkincareTabBar() {
                 strokeWidth={isActive ? 2.5 : 1.8}
               />
               <Text
->>>>>>> origin/main
                 style={{
                   fontSize: 10,
                   fontFamily: isActive ? 'Nunito_700Bold' : 'Nunito_500Medium',
