@@ -375,6 +375,13 @@ describe("API Integration Tests", () => {
     await expectStatus(res, 401);
   });
 
+  test("Delete skin log without auth returns 401", async () => {
+    const res = await api(`/api/skin-logs/${skinLogId}`, {
+      method: "DELETE",
+    });
+    await expectStatus(res, 401);
+  });
+
   test("Delete a skin log", async () => {
     const res = await authenticatedApi(`/api/skin-logs/${skinLogId}`, authToken, {
       method: "DELETE",
@@ -395,14 +402,14 @@ describe("API Integration Tests", () => {
     await expectStatus(res, 404);
   });
 
-  test("Delete skin log without auth returns 401", async () => {
-    const res = await api(`/api/skin-logs/${skinLogId}`, {
+  // ===== ROUTINE CLEANUP =====
+  test("Delete routine without auth returns 401", async () => {
+    const res = await api(`/api/routines/${routineId}`, {
       method: "DELETE",
     });
     await expectStatus(res, 401);
   });
 
-  // ===== ROUTINE CLEANUP =====
   test("Delete routine", async () => {
     const res = await authenticatedApi(`/api/routines/${routineId}`, authToken, {
       method: "DELETE",
@@ -426,12 +433,5 @@ describe("API Integration Tests", () => {
       }
     );
     await expectStatus(res, 404);
-  });
-
-  test("Delete routine without auth returns 401", async () => {
-    const res = await api(`/api/routines/${routineId}`, {
-      method: "DELETE",
-    });
-    await expectStatus(res, 401);
   });
 });

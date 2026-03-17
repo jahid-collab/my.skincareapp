@@ -35,7 +35,6 @@ export function registerRoutineRoutes(app: App) {
                 type: 'object',
                 properties: {
                   id: { type: 'string' },
-                  user_id: { type: 'string' },
                   name: { type: 'string' },
                   time_of_day: { type: 'string' },
                   created_at: { type: 'string', format: 'date-time' },
@@ -62,7 +61,12 @@ export function registerRoutineRoutes(app: App) {
     app.logger.info({ userId: session.user.id }, 'Fetching user routines');
 
     const userRoutines = await app.db
-      .select()
+      .select({
+        id: routines.id,
+        name: routines.name,
+        time_of_day: routines.time_of_day,
+        created_at: routines.created_at,
+      })
       .from(routines)
       .where(eq(routines.user_id, session.user.id));
 
@@ -151,7 +155,6 @@ export function registerRoutineRoutes(app: App) {
               type: 'object',
               properties: {
                 id: { type: 'string' },
-                user_id: { type: 'string' },
                 name: { type: 'string' },
                 time_of_day: { type: 'string' },
                 created_at: { type: 'string', format: 'date-time' },
@@ -159,6 +162,23 @@ export function registerRoutineRoutes(app: App) {
                   type: 'array',
                   items: {
                     type: 'object',
+                    properties: {
+                      id: { type: 'string' },
+                      step_number: { type: 'number' },
+                      notes: { type: 'string' },
+                      product: {
+                        type: 'object',
+                        properties: {
+                          id: { type: 'string' },
+                          name: { type: 'string' },
+                          brand: { type: 'string' },
+                          description: { type: 'string' },
+                          category: { type: 'string' },
+                          skin_type: { type: 'string' },
+                          image_url: { type: 'string' },
+                        },
+                      },
+                    },
                   },
                 },
               },
@@ -166,6 +186,12 @@ export function registerRoutineRoutes(app: App) {
           },
         },
         401: {
+          type: 'object',
+          properties: {
+            error: { type: 'string' },
+          },
+        },
+        403: {
           type: 'object',
           properties: {
             error: { type: 'string' },
@@ -189,35 +215,64 @@ export function registerRoutineRoutes(app: App) {
     const { id } = request.params;
     app.logger.info({ userId: session.user.id, routineId: id }, 'Fetching routine');
 
-    const routine = await app.db
+    // Check if routine exists
+    const allRoutines = await app.db
       .select()
       .from(routines)
-      .where(and(eq(routines.id, id), eq(routines.user_id, session.user.id)));
+      .where(eq(routines.id, id));
 
-    if (routine.length === 0) {
+    if (allRoutines.length === 0) {
       app.logger.warn({ userId: session.user.id, routineId: id }, 'Routine not found');
       return reply.code(404).send({ error: 'Routine not found' });
     }
 
-    const steps = await app.db
+    // Check ownership
+    const routine = allRoutines[0];
+    if (routine.user_id !== session.user.id) {
+      app.logger.warn({ userId: session.user.id, routineId: id, ownerId: routine.user_id }, 'Routine access forbidden');
+      return reply.code(403).send({ error: 'Routine not found' });
+    }
+
+    const stepsRaw = await app.db
       .select({
         id: routine_steps.id,
-        routine_id: routine_steps.routine_id,
-        product_id: routine_steps.product_id,
         step_number: routine_steps.step_number,
         notes: routine_steps.notes,
-        created_at: routine_steps.created_at,
-        product: products,
+        product_id: products.id,
+        product_name: products.name,
+        product_brand: products.brand,
+        product_description: products.description,
+        product_category: products.category,
+        product_skin_type: products.skin_type,
+        product_image_url: products.image_url,
       })
       .from(routine_steps)
       .leftJoin(products, eq(routine_steps.product_id, products.id))
       .where(eq(routine_steps.routine_id, id))
       .orderBy(routine_steps.step_number);
 
+    const steps = stepsRaw.map(step => ({
+      id: step.id,
+      step_number: step.step_number,
+      notes: step.notes,
+      product: step.product_id ? {
+        id: step.product_id,
+        name: step.product_name,
+        brand: step.product_brand,
+        description: step.product_description,
+        category: step.product_category,
+        skin_type: step.product_skin_type,
+        image_url: step.product_image_url,
+      } : null,
+    }));
+
     app.logger.info({ userId: session.user.id, routineId: id, stepCount: steps.length }, 'Routine fetched successfully');
     return {
       routine: {
-        ...routine[0],
+        id: routine.id,
+        name: routine.name,
+        time_of_day: routine.time_of_day,
+        created_at: routine.created_at,
         steps,
       },
     };
