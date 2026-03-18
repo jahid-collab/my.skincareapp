@@ -98,8 +98,10 @@ function formatDate(dateStr: string) {
 }
 
 function computeStreak(logs: SkinLog[]): number {
-  if (logs.length === 0) return 0;
-  const sorted = [...logs].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  if (!Array.isArray(logs) || logs.length === 0) return 0;
+  const safeLogs = logs.filter((l) => l && typeof l.date === 'string');
+  if (safeLogs.length === 0) return 0;
+  const sorted = [...safeLogs].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   let streak = 0;
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -161,7 +163,9 @@ export default function JournalScreen() {
   const fetchLogs = useCallback(async () => {
     console.log('[Journal] Fetching skin logs');
     try {
-      const data = await authenticatedGet<SkinLog[]>('/api/skin-logs');
+      const raw = await authenticatedGet<unknown>('/api/skin-logs');
+      const logsData = Array.isArray(raw) ? raw : ((raw as any)?.logs ?? (raw as any)?.data ?? []);
+      const data: SkinLog[] = Array.isArray(logsData) ? logsData : [];
       console.log(`[Journal] Fetched ${data.length} logs`);
       setLogs(data);
       setError('');
