@@ -37,7 +37,7 @@ export default function AuthScreen() {
       Animated.timing(fadeAnim, { toValue: 1, duration: 500, useNativeDriver: true }),
       Animated.timing(slideAnim, { toValue: 0, duration: 500, useNativeDriver: true }),
     ]).start();
-  }, []);
+  }, [fadeAnim, slideAnim]);
 
   useEffect(() => {
     if (user) {
@@ -110,6 +110,14 @@ export default function AuthScreen() {
     setMode(mode === "signin" ? "signup" : "signin");
     setError("");
   };
+
+  const buttonLabel = mode === "signin" ? "Sign in" : "Create account";
+  const togglePrompt = mode === "signin" ? "New here? " : "Already have an account? ";
+  const toggleLabel = mode === "signin" ? "Create account" : "Sign in";
+  const subtitleText =
+    mode === "signin"
+      ? "Welcome back — your skin missed you"
+      : "Let's build your perfect glow routine";
 
   return (
     <View style={{ flex: 1, backgroundColor: COLORS.background }}>
@@ -184,6 +192,7 @@ export default function AuthScreen() {
             style={{ opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}
           >
             {/* Social Buttons */}
+>>>>>>> origin/main
             <AnimatedPressable
               onPress={handleApple}
               disabled={loading}
@@ -199,17 +208,12 @@ export default function AuthScreen() {
               }}
             >
               <Text style={{ fontSize: 18, color: "#fff" }}>🍎</Text>
-              <Text
-                style={{
-                  fontSize: 16,
-                  fontFamily: "Nunito_600SemiBold",
-                  color: "#fff",
-                }}
-              >
+              <Text style={{ fontSize: 16, fontFamily: "Nunito_600SemiBold", color: "#fff" }}>
                 Continue with Apple
               </Text>
             </AnimatedPressable>
 
+            {/* Google */}
             <AnimatedPressable
               onPress={handleGoogle}
               disabled={loading}
@@ -228,13 +232,7 @@ export default function AuthScreen() {
               }}
             >
               <Text style={{ fontSize: 18 }}>🌐</Text>
-              <Text
-                style={{
-                  fontSize: 16,
-                  fontFamily: "Nunito_600SemiBold",
-                  color: COLORS.text,
-                }}
-              >
+              <Text style={{ fontSize: 16, fontFamily: "Nunito_600SemiBold", color: COLORS.text }}>
                 Continue with Google
               </Text>
             </AnimatedPressable>
@@ -249,19 +247,13 @@ export default function AuthScreen() {
               }}
             >
               <View style={{ flex: 1, height: 1, backgroundColor: COLORS.border }} />
-              <Text
-                style={{
-                  fontSize: 13,
-                  fontFamily: "Nunito_500Medium",
-                  color: COLORS.textTertiary,
-                }}
-              >
+              <Text style={{ fontSize: 13, fontFamily: "Nunito_500Medium", color: COLORS.textTertiary }}>
                 or with email
               </Text>
               <View style={{ flex: 1, height: 1, backgroundColor: COLORS.border }} />
             </View>
 
-            {/* Email Form */}
+            {/* Name field (signup only) */}
             {mode === "signup" && (
               <View style={{ marginBottom: 16 }}>
                 <Text
@@ -295,6 +287,7 @@ export default function AuthScreen() {
               </View>
             )}
 
+            {/* Email */}
             <View style={{ marginBottom: 16 }}>
               <Text
                 style={{
@@ -377,6 +370,7 @@ export default function AuthScreen() {
               </View>
             </View>
 
+            {/* Error */}
             {error ? (
               <View
                 style={{
@@ -388,19 +382,13 @@ export default function AuthScreen() {
                   borderColor: "rgba(229,62,62,0.2)",
                 }}
               >
-                <Text
-                  style={{
-                    fontSize: 14,
-                    fontFamily: "Nunito_500Medium",
-                    color: COLORS.danger,
-                    textAlign: "center",
-                  }}
-                >
+                <Text style={{ fontSize: 14, fontFamily: "Nunito_500Medium", color: COLORS.danger, textAlign: "center" }}>
                   {error}
                 </Text>
               </View>
             ) : null}
 
+            {/* Primary CTA */}
             <AnimatedPressable
               onPress={handleEmailAuth}
               disabled={loading}
@@ -417,35 +405,18 @@ export default function AuthScreen() {
               {loading ? (
                 <ActivityIndicator color="#fff" />
               ) : (
-                <Text
-                  style={{
-                    fontSize: 17,
-                    fontFamily: "Nunito_700Bold",
-                    color: "#fff",
-                  }}
-                >
-                  {mode === "signin" ? "Sign in" : "Create account"}
+                <Text style={{ fontSize: 17, fontFamily: "Nunito_700Bold", color: "#fff" }}>
+                  {buttonLabel}
                 </Text>
               )}
             </AnimatedPressable>
 
+            {/* Toggle mode */}
             <AnimatedPressable onPress={toggleMode}>
-              <Text
-                style={{
-                  fontSize: 15,
-                  fontFamily: "Nunito_500Medium",
-                  color: COLORS.textSecondary,
-                  textAlign: "center",
-                }}
-              >
-                {mode === "signin" ? "New here? " : "Already have an account? "}
-                <Text
-                  style={{
-                    color: COLORS.primary,
-                    fontFamily: "Nunito_700Bold",
-                  }}
-                >
-                  {mode === "signin" ? "Create account" : "Sign in"}
+              <Text style={{ fontSize: 15, fontFamily: "Nunito_500Medium", color: COLORS.textSecondary, textAlign: "center" }}>
+                {togglePrompt}
+                <Text style={{ color: COLORS.primary, fontFamily: "Nunito_700Bold" }}>
+                  {toggleLabel}
                 </Text>
               </Text>
             </AnimatedPressable>

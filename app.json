@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "build-me-a-skincare-",
-    "slug": "build-me-a-skincare",
+    "slug": "build-me-a-skincare--iwaeow",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/app-icon-jft.png",
@@ -23,7 +23,7 @@
         "foregroundImage": "./assets/images/app-icon-jft.png",
         "backgroundColor": "#000000"
       },
-      "package": "com.placeholder.app"
+      "package": "com.skincaremyapp.name"
     },
     "web": {
       "favicon": "./assets/images/final_quest_240x240.png",

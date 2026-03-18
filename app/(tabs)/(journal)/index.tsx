@@ -49,7 +49,7 @@ function AnimatedListItem({ index, children }: { index: number; children: React.
       Animated.timing(opacity, { toValue: 1, duration: 350, delay: index * 70, useNativeDriver: true }),
       Animated.timing(translateY, { toValue: 0, duration: 350, delay: index * 70, useNativeDriver: true }),
     ]).start();
-  }, []);
+  }, [index, opacity, translateY]);
   return (
     <Animated.View style={{ opacity, transform: [{ translateY }] }}>{children}</Animated.View>
   );
@@ -72,7 +72,7 @@ function SkeletonBox({
         Animated.timing(opacity, { toValue: 0.3, duration: 800, useNativeDriver: true }),
       ])
     ).start();
-  }, []);
+  }, [opacity]);
   return (
     <Animated.View
       style={{ width, height, borderRadius, backgroundColor: COLORS.surfaceSecondary, opacity }}
